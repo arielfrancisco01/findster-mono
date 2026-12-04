@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { MapPin, Loader2, AlertCircle } from 'lucide-react';
+import { Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,17 +29,13 @@ export default function EntrarPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-md flex-col px-4 py-12 md:py-20">
-      <div className="mb-8 flex flex-col items-center text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-          <MapPin className="h-6 w-6" />
-        </span>
-        <h1 className="mt-4 text-2xl font-bold">Entrar no Findster</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+    <div className="mx-auto flex max-w-md flex-col px-4 py-12 md:py-20 space-y-8">
+      <div className="flex flex-col items-center text-center">
+        <h1 className="text-2xl font-bold">Entrar no Findster</h1>
+        <p className="text-sm text-muted-foreground">
           Aceda à sua área para comunicar perdas e acompanhar pedidos.
         </p>
       </div>
-
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Credenciais</CardTitle>
@@ -53,7 +49,7 @@ export default function EntrarPage() {
           <form onSubmit={submit} className="space-y-4" noValidate>
             {error && (
               <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
+                <AlertCircle size="16" />
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -85,11 +81,11 @@ export default function EntrarPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {loading && <Loader2 size="16" className="animate-spin" />}
               Entrar
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             Ainda não tem conta?{' '}
             <Link href="/registar" className="font-medium text-primary hover:underline">
               Registe-se gratuitamente

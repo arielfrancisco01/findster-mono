@@ -8,7 +8,7 @@ import { formatDatePt } from "@/lib/format";
 
 export function FoundCard({ report }: { report: FoundReport }) {
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-md">
+    <Card className="group overflow-hidden transition-shadow hover:shadow-md !p-0">
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
         <Image
           src={report.imagePublic}
@@ -27,7 +27,7 @@ export function FoundCard({ report }: { report: FoundReport }) {
           Imagem protegida — dados pessoais ocultos
         </div>
       </div>
-      <CardContent className="space-y-4 p-4">
+      <CardContent className="p-4 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold leading-tight">
             {documentTypeLabel(report.type)}

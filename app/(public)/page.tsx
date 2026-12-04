@@ -153,7 +153,7 @@ export default function HomePage() {
         <div className="grid gap-4 md:grid-cols-3">
           {STEPS.map((step, i) => (
             <Card key={step.title} className="relative">
-              <CardContent className="p-6 space-y-4">
+              <CardContent>
                 <div className="flex items-center justify-between">
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
                     <step.icon size="24" />
@@ -235,9 +235,9 @@ export default function HomePage() {
         <div className="grid gap-4 md:grid-cols-3">
           {recentLost.map((r) => (
             <Card key={r.id}>
-              <CardContent className="p-4 space-y-4">
-                <div className="flex flex-col gap-2">
-                <StatusBadge status={r.status}  className="w-fit"/>
+              <CardContent>
+                <div className="space-y-2">
+                  <StatusBadge status={r.status} className="w-fit" />
                   <h3 className="font-semibold leading-tight">
                     {documentTypeLabel(r.type)}
                   </h3>
@@ -256,30 +256,29 @@ export default function HomePage() {
 
       {/* Segurança e confiança */}
       <section className="border-y border-border/70 bg-secondary/40 py-12 md:py-16">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-center text-2xl font-bold md:text-3xl">
-            Segurança e confiança
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-center text-muted-foreground">
-            A protecção dos dados é um requisito central do Findster, não um
-            extra.
-          </p>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto max-w-6xl px-4 space-y-8">
+          <div className="space-y-2">
+            <h2 className="text-center text-2xl font-bold md:text-3xl">
+              Segurança e confiança
+            </h2>
+            <p className="mx-auto max-w-xl text-center text-muted-foreground">
+              A protecção dos dados é um requisito central do Findster, não um
+              extra.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRUST.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-xl border border-border bg-card p-5"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-accent-foreground">
-                  <item.icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 font-semibold leading-snug">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {item.text}
-                </p>
-              </div>
+              <Card key={item.title}>
+                <CardContent>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-accent-foreground">
+                    <item.icon size="20" />
+                  </span>
+                  <div className="space-y-2">
+                    <h3 className="font-semibold leading-snug">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground">{item.text}</p>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         </div>
@@ -288,20 +287,17 @@ export default function HomePage() {
       {/* Instituições e pontos de recolha */}
       <section className="mx-auto max-w-6xl px-4 py-12 md:py-16">
         <div className="grid items-center gap-8 lg:grid-cols-2">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <Building2 className="h-3.5 w-3.5" /> Conteúdo demonstrativo
-            </span>
-            <h2 className="mt-4 text-2xl font-bold md:text-3xl">
+          <div className="space-y-4">
+            <h2 className="text-2xl font-bold md:text-3xl">
               Instituições e pontos de recolha
             </h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">
+            <p className="leading-relaxed text-muted-foreground">
               A devolução dos documentos ocorre em instituições e pontos de
               recolha autorizados, com registo de entrega. A participação de
               entidades institucionais é configurável na plataforma e não é
               apresentada como parceria formalmente estabelecida.
             </p>
-            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <BadgeCheck className="h-4 w-4 text-primary" /> Esquadra da
                 Maianga (demonstração)
@@ -317,13 +313,15 @@ export default function HomePage() {
             </ul>
           </div>
           <Card>
-            <CardContent className="p-6">
-              <h3 className="font-semibold">É uma instituição autorizada?</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Esquadras e pontos de recolha podem participar no processo de
-                devolução com registo completo de cada operação.
-              </p>
-              <Button asChild className="mt-4">
+            <CardContent>
+              <div className="space-y-2">
+                <h3 className="font-semibold">É uma instituição autorizada?</h3>
+                <p className="text-sm text-muted-foreground">
+                  Esquadras e pontos de recolha podem participar no processo de
+                  devolução com registo completo de cada operação.
+                </p>
+              </div>
+              <Button asChild>
                 <Link href="/sobre">Saber mais</Link>
               </Button>
             </CardContent>
@@ -333,11 +331,11 @@ export default function HomePage() {
 
       {/* FAQ */}
       <section className="border-t border-border/70 bg-secondary/40 py-12 md:py-16">
-        <div className="mx-auto max-w-3xl px-4">
+        <div className="mx-auto max-w-3xl px-4 space-y-8">
           <h2 className="text-center text-2xl font-bold md:text-3xl">
             Perguntas frequentes
           </h2>
-          <Accordion type="single" collapsible className="mt-8">
+          <Accordion type="single" collapsible>
             {faqs.map((faq, i) => (
               <AccordionItem key={i} value={`item-${i}`}>
                 <AccordionTrigger className="text-left">
@@ -354,15 +352,17 @@ export default function HomePage() {
 
       {/* CTA */}
       <section className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-        <div className="rounded-2xl border border-primary/20 bg-primary-soft px-6 py-10 text-center md:py-14">
-          <h2 className="text-2xl font-bold md:text-3xl">
-            Perdeu ou encontrou um documento?
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-muted-foreground">
-            Crie a sua conta gratuita e ajude a devolver documentos aos seus
-            legítimos proprietários.
-          </p>
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="rounded-2xl border border-primary/20 bg-primary-soft px-6 py-10 text-center md:py-14 space-y-4">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold md:text-3xl">
+              Perdeu ou encontrou um documento?
+            </h2>
+            <p className="mx-auto max-w-lg text-muted-foreground">
+              Crie a sua conta gratuita e ajude a devolver documentos aos seus
+              legítimos proprietários.
+            </p>
+          </div>
+          <div className="flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
               <Link href="/comunicar-perda">Comunicar perda</Link>
             </Button>

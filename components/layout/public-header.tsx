@@ -10,6 +10,7 @@ import {
   LogOut,
   LayoutDashboard,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -127,11 +128,15 @@ export function PublicHeader() {
             <Button
               variant="outline"
               size="icon"
-              className="md:hidden"
+              className="md:hidden hover:bg-background"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Abrir menu"
             >
-              <Menu size="20" />
+              {
+                mobileOpen ?
+                <X size="20" /> :
+                <Menu size="20" />
+              }
             </Button>
           </div>
         </div>
