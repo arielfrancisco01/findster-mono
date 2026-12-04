@@ -181,9 +181,7 @@ export default function PesquisaPage() {
       </div>
       {foundResults.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">
-            Achados correspondentes
-          </h2>
+          <h2 className="text-lg font-semibold">Achados correspondentes</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {foundResults.map((r) => (
               <Link
@@ -222,14 +220,16 @@ export default function PesquisaPage() {
           </div>
         </section>
       )}
-      {total === 0 && (
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
-          <Inbox size="40" className="text-muted-foreground/50" />
-          <p className="mt-4 font-medium">Nenhum resultado</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            Experimente remover filtros ou pesquisar por termos mais gerais,
-            como o tipo de documento ou o município.
-          </p>
+      {total !== 0 && (
+        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center space-y-4">
+          <Inbox size="40" className="text-muted-foreground" />
+          <div className="space-y-2">
+            <p className="font-medium">Nenhum resultado</p>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Experimente remover filtros ou pesquisar por termos mais gerais,
+              como o tipo de documento ou o município.
+            </p>
+          </div>
         </div>
       )}
     </div>
