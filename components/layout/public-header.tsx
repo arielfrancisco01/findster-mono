@@ -124,7 +124,6 @@ export function PublicHeader() {
                 </Button>
               </>
             )}
-
             <Button
               variant="outline"
               size="icon"
