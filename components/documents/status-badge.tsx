@@ -13,7 +13,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-sm border px-2 py-1 text-xs font-medium line-clamp-1',
+        'w-fit inline-flex items-center rounded-sm border px-2 py-1 text-xs font-medium line-clamp-1',
         meta.className,
         className,
       )}

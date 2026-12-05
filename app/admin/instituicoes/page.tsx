@@ -58,16 +58,16 @@ export default function AdminInstituicoesPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="space-y-2">
           <h1 className="text-2xl font-bold md:text-3xl">Instituições e pontos de recolha</h1>
-          <p className="mt-1 max-w-2xl text-muted-foreground">
+          <p className="max-w-2xl text-muted-foreground">
             A devolução dos documentos ocorre nestes pontos. A participação da Polícia Nacional é
             configurável e não é apresentada como parceria formal já estabelecida.
           </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button><Plus className="mr-2 h-4 w-4" /> Novo ponto de recolha</Button>
+            <Button><Plus size="16" /> Novo ponto de recolha</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
@@ -123,22 +123,22 @@ export default function AdminInstituicoesPage() {
       <div className="grid gap-4 md:grid-cols-2">
         {points.map((p) => (
           <Card key={p.id}>
-            <CardContent className="space-y-3 p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
+            <CardContent>
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2">
                   <h3 className="font-semibold leading-snug">{p.name}</h3>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Building2 className="h-3.5 w-3.5" /> {p.institutionType}
+                  <p className="1 flex items-center gap-2 text-xs text-muted-foreground">
+                    <Building2 size="16" /> {p.institutionType}
                   </p>
                 </div>
                 <Badge variant={p.active ? 'default' : 'secondary'}>
                   {p.active ? 'A funcionar' : 'Inactivo'}
                 </Badge>
               </div>
-              <div className="space-y-1.5 text-sm text-muted-foreground">
-                <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {p.address}, {p.neighbourhood}, {p.municipality}</p>
-                <p className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0 text-primary" /> {p.contact}</p>
-                <p className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-primary" /> {p.hours}</p>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p className="flex items-start gap-2"><MapPin size="16" className="mt-1 shrink-0 text-primary" /> {p.address}, {p.neighbourhood}, {p.municipality}</p>
+                <p className="flex items-center gap-2"><Phone size="16" className="mt-1 shrink-0 text-primary" /> {p.contact}</p>
+                <p className="flex items-center gap-2"><Clock size="16" className="mt-1 shrink-0 text-primary" /> {p.hours}</p>
               </div>
               <Button variant="outline" size="sm" onClick={() => toggle(p.id)}>
                 {p.active ? 'Marcar como inactivo' : 'Activar'}

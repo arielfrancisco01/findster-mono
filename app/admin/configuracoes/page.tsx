@@ -35,23 +35,22 @@ export default function AdminConfiguracoesPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
+    <div className="space-y-6">
+      <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Configurações</h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="text-muted-foreground">
           Parâmetros gerais da plataforma (protótipo — as alterações são simuladas).
         </p>
       </div>
-
-      <form onSubmit={save} className="space-y-6">
+      <form onSubmit={save} className="space-y-8">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Settings2 className="h-4 w-4 text-primary" /> Geral
+              <Settings2 size="16" className="text-primary" /> Geral
             </CardTitle>
             <CardDescription>Âmbito geográfico e limites operacionais.</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid gap-4 sm:grid-cols-2 space-y-0">
             <div className="space-y-2">
               <Label>Âmbito geográfico</Label>
               <Select value={cfg.ambito} onValueChange={(v) => setCfg({ ...cfg, ambito: v })}>
@@ -83,7 +82,7 @@ export default function AdminConfiguracoesPage() {
               O processamento é realizado no backend; as credenciais nunca ficam no frontend.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent>
             <div className="space-y-2">
               <Label>Provedor</Label>
               <Select value={cfg.ocrProvider} onValueChange={(v) => setCfg({ ...cfg, ocrProvider: v })}>
@@ -115,7 +114,7 @@ export default function AdminConfiguracoesPage() {
             <CardTitle className="text-base">Privacidade e retenção</CardTitle>
             <CardDescription>Políticas de conservação e eliminação de dados.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent>
             <div className="space-y-2">
               <Label htmlFor="ret">Retenção após encerramento do registo (dias)</Label>
               <Input
@@ -157,11 +156,11 @@ export default function AdminConfiguracoesPage() {
 
         <div className="flex items-center gap-3">
           <Button type="submit">
-            <Save className="mr-2 h-4 w-4" /> Guardar configurações
+            <Save size="16" /> Guardar configurações
           </Button>
           {saved && (
-            <span className="flex items-center gap-1.5 text-sm text-emerald-600">
-              <CheckCircle2 className="h-4 w-4" /> Configurações guardadas (demonstração)
+            <span className="flex items-center gap-2 text-sm text-emerald-600">
+              <CheckCircle2 size="16" /> Configurações guardadas (demonstração)
             </span>
           )}
         </div>

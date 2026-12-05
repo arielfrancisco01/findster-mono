@@ -18,25 +18,23 @@ import { formatDateTimePt } from '@/lib/format';
 export default function AdminAuditoriaPage() {
   return (
     <div className="space-y-6">
-      <div>
+      <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Histórico de actividades</h1>
-        <p className="mt-1 max-w-2xl text-muted-foreground">
+        <p className="max-w-2xl text-muted-foreground">
           Registo de auditoria das operações administrativas: operador responsável, data e hora,
           acção, registo afectado e alteração efectuada.
         </p>
       </div>
-
       <Card>
-        <CardContent className="p-4">
+        <CardContent>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Pesquisar no histórico (demonstração)" className="pl-9" disabled />
+            <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input placeholder="Pesquisar no histórico (demonstração)" className="pl-10" disabled />
           </div>
         </CardContent>
       </Card>
-
       <Card>
-        <CardContent className="p-0">
+        <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
@@ -63,7 +61,6 @@ export default function AdminAuditoriaPage() {
           </Table>
         </CardContent>
       </Card>
-
       <p className="text-xs text-muted-foreground">
         O acesso a dados sensíveis depende das permissões atribuídas e cada consulta é registada
         aqui na implementação real.

@@ -16,11 +16,13 @@ import {
   MapPin,
   LogOut,
   Menu,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Separator } from '../ui/separator';
 
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -40,18 +42,11 @@ export function AdminSidebar() {
   const [open, setOpen] = useState(false);
 
   const content = (
-    <div className="flex h-full flex-col">
-      <Link href="/" className="flex items-center gap-2 px-4 py-4">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <MapPin className="h-5 w-5" />
-        </span>
-        <span className="text-lg font-bold">Findster</span>
-        <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-          Admin
-        </span>
+    <div className="flex h-full flex-col p-4 pt-0 space-y-4">
+      <Link href="/" className="h-16 flex items-center border-b border-border/70">
+        <span className="text-lg font-bold">Findster Admin</span>
       </Link>
-
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
+      <nav className="flex-1 space-y-2 overflow-y-auto">
         {NAV.map((item) => {
           const active =
             item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
@@ -61,21 +56,21 @@ export function AdminSidebar() {
               href={item.href}
               onClick={() => setOpen(false)}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                'flex items-center gap-4 rounded-lg px-4 py-2 text-sm font-medium transition-colors',
                 active
                   ? 'bg-primary-soft text-accent-foreground'
                   : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
               )}
             >
-              <item.icon className="h-4 w-4 shrink-0" />
+              <item.icon size="16" className="shrink-0" />
               {item.label}
             </Link>
           );
         })}
       </nav>
-
-      <div className="border-t border-border/70 p-4">
-        <div className="flex items-center gap-3">
+      <Separator/>
+      <div className="space-y-4">
+        <div className="flex items-center gap-4">
           <Avatar className="h-9 w-9">
             <AvatarFallback className="bg-primary-soft text-xs font-semibold text-accent-foreground">
               {user ? user.name.slice(0, 2).toUpperCase() : 'OP'}
@@ -86,8 +81,8 @@ export function AdminSidebar() {
             <p className="truncate text-xs capitalize text-muted-foreground">{user?.role ?? 'operador'}</p>
           </div>
         </div>
-        <Button variant="outline" size="sm" className="mt-3 w-full" onClick={logout}>
-          <LogOut className="mr-2 h-4 w-4" /> Terminar sessão
+        <Button variant="outline" size="sm" className="w-full" onClick={logout}>
+          <LogOut size="16" /> Terminar sessão
         </Button>
       </div>
     </div>
@@ -99,18 +94,18 @@ export function AdminSidebar() {
         {content}
       </aside>
 
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-border/70 bg-background px-4 py-3 lg:hidden">
-        <Link href="/admin" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <MapPin className="h-4 w-4" />
-          </span>
-          <span className="font-bold">Findster Admin</span>
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-border/70 bg-background px-4 h-16 lg:hidden">
+        <Link href="/admin">
+          <span className="text-lg font-bold">Findster Admin</span>
         </Link>
-        <Button variant="outline" size="icon" onClick={() => setOpen(true)} aria-label="Abrir menu">
-          <Menu className="h-5 w-5" />
+        <Button variant="outline" className="hover:bg-background" size="icon" onClick={() => setOpen(true)} aria-label="Abrir menu">
+          {
+            open ?
+            <X size="20" /> :
+            <Menu size="20" />
+          }
         </Button>
       </div>
-
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />

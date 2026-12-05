@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Search, UserCheck, UserX, ShieldAlert } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -56,19 +56,18 @@ export default function AdminUtilizadoresPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Gestão de utilizadores</h1>
-        <p className="mt-1 max-w-2xl text-muted-foreground">
+        <p className="max-w-2xl text-muted-foreground">
           Consulte perfis, active ou suspenda contas e gerir permissões. Todas as alterações são
           registadas na auditoria.
         </p>
       </div>
-
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
+        <CardContent className="flex flex-col gap-4 space-y-0 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pesquisar por nome ou email..." className="pl-9" />
+            <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pesquisar por nome ou email..." className="pl-10" />
           </div>
           <Select value={role} onValueChange={setRole}>
             <SelectTrigger className="md:w-48"><SelectValue /></SelectTrigger>
@@ -81,9 +80,8 @@ export default function AdminUtilizadoresPage() {
           </Select>
         </CardContent>
       </Card>
-
       <Card>
-        <CardContent className="p-0">
+        <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
@@ -108,9 +106,9 @@ export default function AdminUtilizadoresPage() {
                   </TableCell>
                   <TableCell>
                     {u.active ? (
-                      <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-700">Activa</span>
+                      <span className="inline-flex rounded-sm border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs text-emerald-700">Activa</span>
                     ) : (
-                      <span className="inline-flex rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs text-red-700">Suspensa</span>
+                      <span className="inline-flex rounded-sm border border-red-200 bg-red-50 px-2 py-1 text-xs text-red-700">Suspensa</span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
@@ -120,7 +118,7 @@ export default function AdminUtilizadoresPage() {
               ))}
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-10 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">
                     Nenhum utilizador corresponde aos filtros.
                   </TableCell>
                 </TableRow>
@@ -129,24 +127,23 @@ export default function AdminUtilizadoresPage() {
           </Table>
         </CardContent>
       </Card>
-
       <Dialog open={!!detail} onOpenChange={(v) => !v && setDetail(null)}>
         <DialogContent className="sm:max-w-md">
           {detail && (
-            <>
+            <Fragment>
               <DialogHeader>
                 <DialogTitle>{detail.name}</DialogTitle>
                 <DialogDescription>{detail.email}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
+                  <div className="space-y-2">
                     <p className="text-xs text-muted-foreground">Registos associados</p>
-                    <p className="mt-1 font-medium">{detail.reports}</p>
+                    <p className="font-medium">{detail.reports}</p>
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <p className="text-xs text-muted-foreground">Membro desde</p>
-                    <p className="mt-1 font-medium">{formatDatePt(detail.createdAt)}</p>
+                    <p className="font-medium">{formatDatePt(detail.createdAt)}</p>
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -159,8 +156,8 @@ export default function AdminUtilizadoresPage() {
                       <SelectItem value="administrador">Administrador</SelectItem>
                     </SelectContent>
                   </Select>
-                  <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                    <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <p className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <ShieldAlert size="16" className="shrink-0" />
                     Operadores e administradores acedem a dados reservados; cada acesso é registado.
                   </p>
                 </div>
@@ -172,13 +169,13 @@ export default function AdminUtilizadoresPage() {
                   onClick={() => { toggleActive(detail.id); setDetail({ ...detail, active: !detail.active }); }}
                 >
                   {detail.active ? (
-                    <><UserX className="mr-2 h-4 w-4" /> Suspender conta</>
+                    <><UserX size="16" /> Suspender conta</>
                   ) : (
-                    <><UserCheck className="mr-2 h-4 w-4" /> Activar conta</>
+                    <><UserCheck size="16" /> Activar conta</>
                   )}
                 </Button>
               </DialogFooter>
-            </>
+            </Fragment>
           )}
         </DialogContent>
       </Dialog>
