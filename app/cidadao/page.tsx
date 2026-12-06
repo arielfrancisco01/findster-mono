@@ -33,46 +33,43 @@ export default function CitizenDashboard() {
   const myRequests = recoveryRequests.filter((r) => r.userId === user?.id);
 
   return (
-    <div className="space-y-8">
-      <div>
+    <div className="space-y-6">
+      <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Olá, {user?.name.split(' ')[0]}</h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="text-muted-foreground">
           Aqui está o resumo da sua actividade no Findster.
         </p>
       </div>
-
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Documentos perdidos comunicados" value={myLost.length} icon={FileWarning} href="/cidadao/meus-documentos" />
         <StatCard label="Documentos encontrados registados" value={myFound.length} icon={HandHeart} href="/cidadao/meus-documentos" />
         <StatCard label="Possíveis correspondências" value={myMatches.length} icon={GitCompareArrows} href="/cidadao/correspondencias" tone="primary" />
         <StatCard label="Pedidos de recuperação" value={myRequests.length} icon={ClipboardList} href="/cidadao/pedidos" tone="success" />
       </div>
-
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Button asChild variant="outline" className="h-auto justify-start gap-3 border-primary/30 bg-card p-4">
-          <Link href="/cidadao/comunicar-perda"><FilePlus2 className="h-5 w-5 text-primary" /> Comunicar perda</Link>
+        <Button asChild variant="outline" className="h-auto justify-start border-primary/30 bg-card p-4">
+          <Link href="/cidadao/comunicar-perda"><FilePlus2 size="20" className="text-primary" /> Comunicar perda</Link>
         </Button>
-        <Button asChild variant="outline" className="h-auto justify-start gap-3 border-primary/30 bg-card p-4">
-          <Link href="/cidadao/registar-achado"><Camera className="h-5 w-5 text-primary" /> Registar achado</Link>
+        <Button asChild variant="outline" className="h-auto justify-start border-primary/30 bg-card p-4">
+          <Link href="/cidadao/registar-achado"><Camera size="20" className="text-primary" /> Registar achado</Link>
         </Button>
-        <Button asChild variant="outline" className="h-auto justify-start gap-3 border-primary/30 bg-card p-4">
-          <Link href="/cidadao/correspondencias"><GitCompareArrows className="h-5 w-5 text-primary" /> Ver correspondências</Link>
+        <Button asChild variant="outline" className="h-auto justify-start border-primary/30 bg-card p-4">
+          <Link href="/cidadao/correspondencias"><GitCompareArrows size="20" className="text-primary" /> Ver correspondências</Link>
         </Button>
-        <Button asChild variant="outline" className="h-auto justify-start gap-3 border-primary/30 bg-card p-4">
-          <Link href="/cidadao/pedidos"><ClipboardList className="h-5 w-5 text-primary" /> Consultar pedidos</Link>
+        <Button asChild variant="outline" className="h-auto justify-start border-primary/30 bg-card p-4">
+          <Link href="/cidadao/pedidos"><ClipboardList size="20" className="text-primary" /> Consultar pedidos</Link>
         </Button>
       </div>
-
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle className="text-base">Actividade recente</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-3">
+            <ul className="space-y-4">
               {ACTIVITY.map((a, i) => (
-                <li key={i} className="flex items-start gap-3 text-sm">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                <li key={i} className="flex items-start gap-2 text-sm">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" />
                   <div>
                     <p>{a.text}</p>
                     <p className="text-xs text-muted-foreground">{formatDatePt(a.at)}</p>
@@ -82,22 +79,20 @@ export default function CitizenDashboard() {
             </ul>
           </CardContent>
         </Card>
-
         <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle className="text-base">Notificações recentes</CardTitle>
             <Button variant="ghost" size="sm" asChild className="text-primary">
               <Link href="/cidadao/notificacoes">Ver todas</Link>
             </Button>
           </CardHeader>
-          <CardContent className="pt-2">
+          <CardContent>
             <NotificationList items={notifications.slice(0, 3)} />
           </CardContent>
         </Card>
       </div>
-
       <Card>
-        <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
+        <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base">Os seus documentos</CardTitle>
           <Button variant="ghost" size="sm" asChild className="text-primary">
             <Link href="/cidadao/meus-documentos">Ver todos</Link>
@@ -106,7 +101,7 @@ export default function CitizenDashboard() {
         <CardContent>
           <ul className="divide-y divide-border/70">
             {[...myLost, ...myFound].slice(0, 4).map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-4 py-3">
+              <li key={r.id} className="flex items-center justify-between gap-4 py-4">
                 <div>
                   <p className="text-sm font-medium">{documentTypeLabel('type' in r ? r.type : 'outro')}</p>
                   <p className="text-xs text-muted-foreground">
@@ -120,7 +115,7 @@ export default function CitizenDashboard() {
               </li>
             ))}
             {myLost.length + myFound.length === 0 && (
-              <li className="py-6 text-center text-sm text-muted-foreground">
+              <li className="py-8 text-center text-sm text-muted-foreground">
                 Ainda não registou documentos. Comece por comunicar uma perda ou registar um achado.
               </li>
             )}

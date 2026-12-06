@@ -32,18 +32,17 @@ export default function SegurancaPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
+    <div className="space-y-6">
+      <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Segurança da conta</h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="text-muted-foreground">
           Proteja o acesso à sua conta e reveja as sessões activas.
         </p>
       </div>
-
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <KeyRound className="h-4 w-4 text-primary" /> Alterar palavra-passe
+            <KeyRound size="16" className="text-primary" /> Alterar palavra-passe
           </CardTitle>
           <CardDescription>Use pelo menos 8 caracteres, com letras e números.</CardDescription>
         </CardHeader>
@@ -51,7 +50,7 @@ export default function SegurancaPage() {
           <form onSubmit={changePassword} className="space-y-4">
             {message && (
               <p className={`text-sm ${message.type === 'ok' ? 'text-emerald-600' : 'text-red-600'}`}>
-                {message.type === 'ok' ? <CheckCircle2 className="mr-1.5 inline h-4 w-4" /> : <AlertCircle className="mr-1.5 inline h-4 w-4" />}
+                {message.type === 'ok' ? <CheckCircle2 size="16" className="mr-1.5 inline" /> : <AlertCircle size="16" className="mr-1.5 inline" />}
                 {message.text}
               </p>
             )}
@@ -68,17 +67,16 @@ export default function SegurancaPage() {
               <Input id="confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
             </div>
             <Button type="submit" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 size="16" className="animate-spin" />}
               Actualizar palavra-passe
             </Button>
           </form>
         </CardContent>
       </Card>
-
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheck className="h-4 w-4 text-primary" /> Verificação em dois passos
+            <ShieldCheck size="16" className="text-primary" /> Verificação em dois passos
           </CardTitle>
           <CardDescription>
             Camada extra de protecção no início de sessão.
@@ -102,11 +100,10 @@ export default function SegurancaPage() {
           </div>
         </CardContent>
       </Card>
-
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Laptop className="h-4 w-4 text-primary" /> Sessões activas
+            <Laptop size="16" className="text-primary" /> Sessões activas
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm">
@@ -119,7 +116,7 @@ export default function SegurancaPage() {
               Activa
             </span>
           </div>
-          <Separator className="my-3" />
+          <Separator/>
           <p className="text-xs text-muted-foreground">
             As palavras-passe são guardadas protegidas e o tráfego é cifrado (HTTPS) na
             implementação real.

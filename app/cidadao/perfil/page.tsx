@@ -29,12 +29,11 @@ export default function PerfilPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
+    <div className="space-y-6">
+      <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Perfil</h1>
-        <p className="mt-1 text-muted-foreground">Os seus dados pessoais na plataforma.</p>
+        <p className="text-muted-foreground">Os seus dados pessoais na plataforma.</p>
       </div>
-
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Dados do titular</CardTitle>
@@ -61,7 +60,7 @@ export default function PerfilPage() {
                 placeholder="+244 ..."
               />
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <Button type="submit" disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Guardar alterações
@@ -75,13 +74,12 @@ export default function PerfilPage() {
           </form>
         </CardContent>
       </Card>
-
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Detalhes da conta</CardTitle>
         </CardHeader>
         <CardContent className="text-sm">
-          <dl className="space-y-3">
+          <dl className="space-y-4">
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Membro desde</dt>
               <dd className="font-medium">{user ? formatDatePt(user.createdAt) : '—'}</dd>

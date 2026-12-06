@@ -22,7 +22,7 @@ export function NotificationList({
 }) {
   if (items.length === 0) {
     return (
-      <p className="py-10 text-center text-sm text-muted-foreground">Sem notificações.</p>
+      <p className="py-8 text-center text-sm text-muted-foreground">Sem notificações.</p>
     );
   }
   return (
@@ -30,14 +30,14 @@ export function NotificationList({
       {items.map((n) => {
         const Icon = ICONS[n.type];
         return (
-          <li key={n.id} className={cn('flex gap-4 px-1 py-4', !n.read && 'bg-primary-soft/40')}>
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
+          <li key={n.id} className={cn('flex gap-4 py-4 space-y-2')}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
               <Icon className="h-4 w-4" />
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-2">
               <p className="text-sm font-medium leading-snug">{n.title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{n.body}</p>
-              <p className="mt-1 text-xs text-muted-foreground/70">{relativeTimePt(n.createdAt)}</p>
+              <p className="text-sm text-muted-foreground">{n.body}</p>
+              <p className="text-xs text-muted-foreground/70">{relativeTimePt(n.createdAt)}</p>
             </div>
             {!n.read && (
               <span className="ml-auto mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />

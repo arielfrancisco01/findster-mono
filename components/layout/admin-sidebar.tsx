@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
   LayoutDashboard,
   FolderOpen,
@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Separator } from '../ui/separator';
+import { Badge } from '../ui/badge';
 
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -43,8 +44,12 @@ export function AdminSidebar() {
 
   const content = (
     <div className="flex h-full flex-col p-4 pt-0 space-y-4">
-      <Link href="/" className="h-16 flex items-center border-b border-border/70">
-        <span className="text-lg font-bold">Findster Admin</span>
+      <Link
+        href="/"
+        className="h-16 flex items-center gap-2 border-b border-border/70"
+      >
+        <span className="text-lg font-bold">Findster</span>
+        <Badge variant="secondary">Administrador</Badge>
       </Link>
       <nav className="flex-1 space-y-2 overflow-y-auto">
         {NAV.map((item) => {
@@ -89,15 +94,19 @@ export function AdminSidebar() {
   );
 
   return (
-    <>
+    <Fragment>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border/70 bg-card lg:block">
         {content}
       </aside>
 
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-border/70 bg-background px-4 h-16 lg:hidden">
-        <Link href="/admin">
-          <span className="text-lg font-bold">Findster Admin</span>
-        </Link>
+      <Link
+        href="/"
+        className="h-16 flex items-center gap-2 border-b border-border/70"
+      >
+        <span className="text-lg font-bold">Findster</span>
+        <Badge variant="secondary">Administrador</Badge>
+      </Link>
         <Button variant="outline" className="hover:bg-background" size="icon" onClick={() => setOpen(true)} aria-label="Abrir menu">
           {
             open ?
@@ -114,6 +123,6 @@ export function AdminSidebar() {
           </aside>
         </div>
       )}
-    </>
+    </Fragment>
   );
 }
