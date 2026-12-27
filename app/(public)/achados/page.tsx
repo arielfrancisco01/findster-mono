@@ -44,7 +44,7 @@ export default function AchadosPage() {
             Encontrou um documento? Registe o achado e ajude a devolvê-lo.
           </p>
           <Button asChild>
-            <Link href="/registar-achado">Registar achado</Link>
+            <Link href="/cidadao/registar-achado">Registar achado</Link>
           </Button>
         </CardContent>
       </Card>

@@ -67,7 +67,10 @@ export function PublicHeader() {
               className="ml-auto hidden w-56 lg:block"
             >
               <div className="relative">
-                <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search
+                  size="16"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+                />
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -92,15 +95,13 @@ export function PublicHeader() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/cidadao">
-                      <LayoutDashboard size="16" /> Área do
-                      cidadão
+                      <LayoutDashboard size="16" /> Área do cidadão
                     </Link>
                   </DropdownMenuItem>
                   {isAdmin && (
                     <DropdownMenuItem asChild>
                       <Link href="/admin">
-                        <ShieldCheck size="16" /> Área
-                        administrativa
+                        <ShieldCheck size="16" /> Área administrativa
                       </Link>
                     </DropdownMenuItem>
                   )}
@@ -120,7 +121,7 @@ export function PublicHeader() {
                   <Link href="/entrar">Entrar</Link>
                 </Button>
                 <Button asChild className="hidden sm:inline-flex">
-                  <Link href="/comunicar-perda">Comunicar perda</Link>
+                  <Link href="/cidadao/comunicar-perda">Comunicar perda</Link>
                 </Button>
               </>
             )}
@@ -131,11 +132,7 @@ export function PublicHeader() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Abrir menu"
             >
-              {
-                mobileOpen ?
-                <X size="20" /> :
-                <Menu size="20" />
-              }
+              {mobileOpen ? <X size="20" /> : <Menu size="20" />}
             </Button>
           </div>
         </div>
@@ -164,7 +161,7 @@ export function PublicHeader() {
                 </Link>
                 <Button asChild>
                   <Link
-                    href="/comunicar-perda"
+                    href="/cidadao/comunicar-perda"
                     onClick={() => setMobileOpen(false)}
                   >
                     <FileSearch size="16" /> Comunicar perda

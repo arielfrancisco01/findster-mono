@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import * as React from 'react';
+import * as React from "react";
 
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 const Progress = React.forwardRef<
   HTMLDivElement,
@@ -15,7 +15,7 @@ const Progress = React.forwardRef<
     aria-valuemax={100}
     aria-valuenow={value}
     className={cn(
-      'relative h-2 w-full overflow-hidden rounded-full bg-secondary',
+      "relative h-2 w-full overflow-hidden rounded-full bg-secondary",
       className,
     )}
     {...props}
@@ -26,6 +26,6 @@ const Progress = React.forwardRef<
     />
   </div>
 ));
-Progress.displayName = 'Progress';
+Progress.displayName = "Progress";
 
 export { Progress };

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Fragment, useState } from 'react';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Fragment, useState } from "react";
 import {
   LayoutDashboard,
   FolderOpen,
@@ -17,29 +17,46 @@ import {
   LogOut,
   Menu,
   X,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { useAuth } from '@/lib/auth-context';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Separator } from '../ui/separator';
-import { Badge } from '../ui/badge';
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth-context";
+import { canOpen } from "@/lib/admin-access";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Separator } from "../ui/separator";
+import { Badge } from "../ui/badge";
 
 const NAV = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/documentos', label: 'Gestão de documentos', icon: FolderOpen },
-  { href: '/admin/ocr', label: 'Revisão de OCR', icon: ScanText },
-  { href: '/admin/pedidos', label: 'Pedidos de recuperação', icon: ClipboardList },
-  { href: '/admin/utilizadores', label: 'Gestão de utilizadores', icon: Users },
-  { href: '/admin/instituicoes', label: 'Instituições e pontos de recolha', icon: Building2 },
-  { href: '/admin/entregas', label: 'Gestão de entregas', icon: PackageCheck },
-  { href: '/admin/auditoria', label: 'Histórico de actividades', icon: History },
-  { href: '/admin/configuracoes', label: 'Configurações', icon: Settings },
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  {
+    href: "/admin/documentos",
+    label: "Gestão de documentos",
+    icon: FolderOpen,
+  },
+  { href: "/admin/ocr", label: "Revisão de OCR", icon: ScanText },
+  {
+    href: "/admin/pedidos",
+    label: "Pedidos de recuperação",
+    icon: ClipboardList,
+  },
+  { href: "/admin/utilizadores", label: "Gestão de utilizadores", icon: Users },
+  {
+    href: "/admin/instituicoes",
+    label: "Instituições e pontos de recolha",
+    icon: Building2,
+  },
+  { href: "/admin/entregas", label: "Gestão de entregas", icon: PackageCheck },
+  {
+    href: "/admin/auditoria",
+    label: "Histórico de actividades",
+    icon: History,
+  },
+  { href: "/admin/configuracoes", label: "Configurações", icon: Settings },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+  const { user, logout, hasRole, can } = useAuth();
   const [open, setOpen] = useState(false);
 
   const content = (
@@ -52,19 +69,23 @@ export function AdminSidebar() {
         <Badge variant="secondary">Administrador</Badge>
       </Link>
       <nav className="flex-1 space-y-2 overflow-y-auto">
-        {NAV.map((item) => {
+        {NAV.filter((item) =>
+          canOpen(item.href, hasRole("administrador"), can),
+        ).map((item) => {
           const active =
-            item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
+            item.href === "/admin"
+              ? pathname === "/admin"
+              : pathname.startsWith(item.href);
           return (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
               className={cn(
-                'flex items-center gap-4 rounded-lg px-4 py-2 text-sm font-medium transition-colors',
+                "flex items-center gap-4 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
                 active
-                  ? 'bg-primary-soft text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                  ? "bg-primary-soft text-accent-foreground"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
               )}
             >
               <item.icon size="16" className="shrink-0" />
@@ -73,17 +94,21 @@ export function AdminSidebar() {
           );
         })}
       </nav>
-      <Separator/>
+      <Separator />
       <div className="space-y-4">
         <div className="flex items-center gap-4">
           <Avatar className="h-9 w-9">
             <AvatarFallback className="bg-primary-soft text-xs font-semibold text-accent-foreground">
-              {user ? user.name.slice(0, 2).toUpperCase() : 'OP'}
+              {user ? user.name.slice(0, 2).toUpperCase() : "OP"}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{user?.name ?? 'Operador'}</p>
-            <p className="truncate text-xs capitalize text-muted-foreground">{user?.role ?? 'operador'}</p>
+            <p className="truncate text-sm font-medium">
+              {user?.name ?? "Operador"}
+            </p>
+            <p className="truncate text-xs capitalize text-muted-foreground">
+              {user?.role ?? "operador"}
+            </p>
           </div>
         </div>
         <Button variant="outline" size="sm" className="w-full" onClick={logout}>
@@ -100,24 +125,29 @@ export function AdminSidebar() {
       </aside>
 
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-border/70 bg-background px-4 h-16 lg:hidden">
-      <Link
-        href="/"
-        className="h-16 flex items-center gap-2 border-b border-border/70"
-      >
-        <span className="text-lg font-bold">Findster</span>
-        <Badge variant="secondary">Administrador</Badge>
-      </Link>
-        <Button variant="outline" className="hover:bg-background" size="icon" onClick={() => setOpen(true)} aria-label="Abrir menu">
-          {
-            open ?
-            <X size="20" /> :
-            <Menu size="20" />
-          }
+        <Link
+          href="/"
+          className="h-16 flex items-center gap-2 border-b border-border/70"
+        >
+          <span className="text-lg font-bold">Findster</span>
+          <Badge variant="secondary">Administrador</Badge>
+        </Link>
+        <Button
+          variant="outline"
+          className="hover:bg-background"
+          size="icon"
+          onClick={() => setOpen(true)}
+          aria-label="Abrir menu"
+        >
+          {open ? <X size="20" /> : <Menu size="20" />}
         </Button>
       </div>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setOpen(false)}
+          />
           <aside className="absolute inset-y-0 left-0 w-72 border-r border-border bg-card shadow-xl">
             {content}
           </aside>

@@ -6,15 +6,10 @@ import { Loader2, AlertCircle, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/lib/auth-context";
+import { errorMessage } from "@/lib/api/client";
 
 export default function EntrarPage() {
   const { login, loading } = useAuth();
@@ -26,12 +21,11 @@ export default function EntrarPage() {
     e.preventDefault();
     setError("");
     if (!email.includes("@")) return setError("Introduza um email válido.");
-    if (password.length < 4)
-      return setError("A palavra-passe é demasiado curta.");
+    if (!password) return setError("Introduza a palavra-passe.");
     try {
       await login(email, password);
-    } catch {
-      setError("Não foi possível entrar. Verifique as credenciais.");
+    } catch (err) {
+      setError(errorMessage(err));
     }
   };
 
@@ -51,14 +45,6 @@ export default function EntrarPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Credenciais</CardTitle>
-          <CardDescription>
-            Demonstração: qualquer email + palavra-passe entra como cidadão. Use
-            <span className="font-medium text-foreground">
-              {" "}
-              admin@findster.ao{" "}
-            </span>
-            para a área administrativa.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4" noValidate>

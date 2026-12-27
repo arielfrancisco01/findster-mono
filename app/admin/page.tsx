@@ -168,7 +168,7 @@ export default function AdminDashboard() {
                     </p>
                   </div>
                 </li>
-                 {index !== arr.length - 1 && <Separator />}
+                {index !== arr.length - 1 && <Separator />}
               </Fragment>
             ))}
           </ul>

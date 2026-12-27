@@ -91,9 +91,9 @@ export default function MeusDocumentosPage() {
                   titular.
                 </p>
               </div>
-                <Button asChild>
-                  <Link href="/cidadao/registar-achado">Registar achado</Link>
-                </Button>
+              <Button asChild>
+                <Link href="/cidadao/registar-achado">Registar achado</Link>
+              </Button>
             </div>
           ) : (
             <div className="space-y-4">

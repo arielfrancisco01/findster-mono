@@ -129,7 +129,10 @@ export default function AdminDocumentosPage() {
       <Card>
         <CardContent className="flex flex-col gap-4 md:flex-row md:items-center space-y-0">
           <div className="relative flex-1">
-            <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size="16"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}

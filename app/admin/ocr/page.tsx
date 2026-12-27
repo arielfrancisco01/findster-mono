@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ScanText, CheckCircle2, AlertTriangle, Save, Inbox } from "lucide-react";
+import {
+  ScanText,
+  CheckCircle2,
+  AlertTriangle,
+  Save,
+  Inbox,
+} from "lucide-react";
 import {
   Card,
   CardContent,

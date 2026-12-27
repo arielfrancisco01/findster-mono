@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/lib/auth-context";
+import { errorMessage } from "@/lib/api/client";
 
 export default function RecuperarPassePage() {
   const { requestPasswordReset, loading } = useAuth();
@@ -30,8 +31,8 @@ export default function RecuperarPassePage() {
     try {
       await requestPasswordReset(email);
       setSent(true);
-    } catch {
-      setError("Não foi possível processar o pedido. Tente novamente.");
+    } catch (err) {
+      setError(errorMessage(err));
     }
   };
 

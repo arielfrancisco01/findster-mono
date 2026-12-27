@@ -1,0 +1,14 @@
+Options -MultiViews -Indexes
+ErrorDocument 404 /404.html
+RewriteEngine On
+
+RewriteCond %{HTTP:x-xsrf-token} .
+RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+RewriteRule ^(api|sanctum|up)(/|$) index.php [L]
+
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(cidadao/documentos|cidadao/pedidos|admin/documentos|admin/pedidos|admin/entregas|achados)/[^/_][^/]*/?$ $1/_/index.html [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(cidadao/documentos|cidadao/pedidos|admin/documentos|admin/pedidos|admin/entregas|achados)/[^/_][^/]*/index\.txt$ $1/_/index.txt [L]

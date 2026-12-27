@@ -1,6 +1,16 @@
 const MONTHS_PT = [
-  'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
-  'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
+  "Jan",
+  "Fev",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Set",
+  "Out",
+  "Nov",
+  "Dez",
 ];
 
 export function formatDatePt(value: string): string {
@@ -12,8 +22,8 @@ export function formatDatePt(value: string): string {
 export function formatDateTimePt(value: string): string {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
   return `${formatDatePt(value)} às ${hh}:${mm}`;
 }
 

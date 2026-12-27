@@ -40,9 +40,7 @@ export default function TermosPage() {
         {SECTIONS.map((s) => (
           <section key={s.title} className="space-y-2">
             <h2 className="font-semibold">{s.title}</h2>
-            <p className="leading-relaxed text-muted-foreground">
-              {s.text}
-            </p>
+            <p className="leading-relaxed text-muted-foreground">{s.text}</p>
           </section>
         ))}
       </div>

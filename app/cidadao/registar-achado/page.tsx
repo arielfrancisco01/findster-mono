@@ -524,7 +524,10 @@ export default function RegistarAchadoPage() {
                     "A imagem original permanece em armazenamento privado.",
                   ].map((t) => (
                     <li key={t} className="flex items-start gap-2">
-                      <ShieldCheck size="16" className="mt-1 shrink-0 text-emerald-600" />{" "}
+                      <ShieldCheck
+                        size="16"
+                        className="mt-1 shrink-0 text-emerald-600"
+                      />{" "}
                       {t}
                     </li>
                   ))}
@@ -591,9 +594,7 @@ export default function RegistarAchadoPage() {
               </Button>
             ) : (
               <Button onClick={submit} disabled={submitting}>
-                {submitting && (
-                  <Loader2 size="16" className="animate-spin" />
-                )}
+                {submitting && <Loader2 size="16" className="animate-spin" />}
                 Registar e publicar
               </Button>
             )}

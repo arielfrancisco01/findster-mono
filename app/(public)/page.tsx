@@ -131,7 +131,7 @@ export default function HomePage() {
                 />
               </div>
               <Button asChild size="lg">
-                <Link href="/comunicar-perda">
+                <Link href="/cidadao/comunicar-perda">
                   <FilePlus2 size="16" /> Comunicar ocorrência
                 </Link>
               </Button>
@@ -364,10 +364,10 @@ export default function HomePage() {
           </div>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <Link href="/comunicar-perda">Comunicar perda</Link>
+              <Link href="/cidadao/comunicar-perda">Comunicar perda</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="bg-card">
-              <Link href="/registar-achado">Registar achado</Link>
+              <Link href="/cidadao/registar-achado">Registar achado</Link>
             </Button>
           </div>
         </div>

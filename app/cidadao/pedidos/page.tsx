@@ -263,8 +263,8 @@ export default function PedidosPage() {
                 <CardContent>
                   <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                     <Badge variant="secondary">
-                      <Paperclip size="16"/> {r.attachments}{" "}
-                      comprovativo{r.attachments === 1 ? "" : "s"}
+                      <Paperclip size="16" /> {r.attachments} comprovativo
+                      {r.attachments === 1 ? "" : "s"}
                     </Badge>
                     <Badge variant="secondary">
                       {r.answers.length} respostas de verificação

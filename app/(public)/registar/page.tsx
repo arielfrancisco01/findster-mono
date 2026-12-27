@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/lib/auth-context";
+import { errorMessage } from "@/lib/api/client";
 
 export default function RegistarPage() {
   const { register, loading } = useAuth();
@@ -35,8 +36,14 @@ export default function RegistarPage() {
       return setError("Introduza o seu nome completo.");
     if (!form.email.includes("@"))
       return setError("Introduza um email válido.");
-    if (form.password.length < 8)
-      return setError("A palavra-passe deve ter pelo menos 8 caracteres.");
+    if (
+      form.password.length < 8 ||
+      !/\p{L}/u.test(form.password) ||
+      !/\d/.test(form.password)
+    )
+      return setError(
+        "A palavra-passe deve ter pelo menos 8 caracteres, com letras e números.",
+      );
     if (form.password !== form.confirm)
       return setError("As palavras-passe não coincidem.");
     if (!accepted)
@@ -46,10 +53,12 @@ export default function RegistarPage() {
         name: form.name,
         email: form.email,
         password: form.password,
+        password_confirmation: form.confirm,
+        terms: accepted,
       });
       setSuccess(true);
-    } catch {
-      setError("Não foi possível criar a conta. Tente novamente.");
+    } catch (err) {
+      setError(errorMessage(err));
     }
   };
 

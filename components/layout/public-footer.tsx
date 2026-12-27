@@ -1,30 +1,30 @@
-import Link from 'next/link';
-import { Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
+import Link from "next/link";
+import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 
 const NAV_GROUPS = [
   {
-    title: 'Plataforma',
+    title: "Plataforma",
     links: [
-      { href: '/', label: 'Início' },
-      { href: '/achados', label: 'Achados' },
-      { href: '/perdidos', label: 'Perdidos' },
-      { href: '/pesquisa', label: 'Pesquisa' },
+      { href: "/", label: "Início" },
+      { href: "/achados", label: "Achados" },
+      { href: "/perdidos", label: "Perdidos" },
+      { href: "/pesquisa", label: "Pesquisa" },
     ],
   },
   {
-    title: 'Institucional',
+    title: "Institucional",
     links: [
-      { href: '/sobre', label: 'Sobre nós' },
-      { href: '/faq', label: 'Perguntas frequentes' },
-      { href: '/entrar', label: 'Entrar' },
-      { href: '/registar', label: 'Criar conta' },
+      { href: "/sobre", label: "Sobre nós" },
+      { href: "/faq", label: "Perguntas frequentes" },
+      { href: "/entrar", label: "Entrar" },
+      { href: "/registar", label: "Criar conta" },
     ],
   },
   {
-    title: 'Legal',
+    title: "Legal",
     links: [
-      { href: '/termos', label: 'Termos e condições' },
-      { href: '/privacidade', label: 'Política de privacidade' },
+      { href: "/termos", label: "Termos e condições" },
+      { href: "/privacidade", label: "Política de privacidade" },
     ],
   },
 ];
@@ -75,7 +75,8 @@ export function PublicFooter() {
             Contactos: geral@findster.ao · +244 923 000 000 · Luanda, Angola
           </p>
           <p className="text-xs text-muted-foreground">
-            © 2026 Findster. Protótipo demonstrativo — âmbito inicial: província de Luanda. Sem parcerias institucionais formalmente confirmadas.
+            © 2026 Findster. Protótipo demonstrativo — âmbito inicial: província
+            de Luanda. Sem parcerias institucionais formalmente confirmadas.
           </p>
         </div>
       </div>

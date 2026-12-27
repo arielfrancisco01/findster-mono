@@ -90,7 +90,10 @@ export default function AdminEntregasPage() {
                   </p>
                   {point && (
                     <p className="flex items-start gap-2 rounded-lg bg-secondary/60 p-3 text-muted-foreground">
-                      <MapPin size="16" className="mt-1 shrink-0 text-primary" />
+                      <MapPin
+                        size="16"
+                        className="mt-1 shrink-0 text-primary"
+                      />
                       <span>
                         <span className="font-medium text-foreground">
                           {point.name}
@@ -102,13 +105,12 @@ export default function AdminEntregasPage() {
                   )}
                   {done ? (
                     <p className="flex items-center gap-2 text-emerald-600">
-                      <CheckCircle2 size="16" /> Entrega registada,
-                      documento devolvido.
+                      <CheckCircle2 size="16" /> Entrega registada, documento
+                      devolvido.
                     </p>
                   ) : (
                     <Button size="sm" onClick={() => setDetail(r)}>
-                      <ClipboardList size="16" /> Registar
-                      entrega
+                      <ClipboardList size="16" /> Registar entrega
                     </Button>
                   )}
                 </CardContent>

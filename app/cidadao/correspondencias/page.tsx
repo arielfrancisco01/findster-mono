@@ -131,9 +131,7 @@ export default function CorrespondenciasPage() {
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       Registo de perda
                     </p>
-                    <p className="text-sm font-semibold">
-                      {match.lostLabel}
-                    </p>
+                    <p className="text-sm font-semibold">{match.lostLabel}</p>
                     <p className="text-xs text-muted-foreground">
                       {match.lostId}
                     </p>
@@ -142,9 +140,7 @@ export default function CorrespondenciasPage() {
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       Registo de achado
                     </p>
-                    <p className="text-sm font-semibold">
-                      {match.foundLabel}
-                    </p>
+                    <p className="text-sm font-semibold">{match.foundLabel}</p>
                     <p className="text-xs text-muted-foreground">
                       {match.foundId}
                     </p>
