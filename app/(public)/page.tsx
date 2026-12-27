@@ -28,15 +28,14 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { FoundCard } from "@/components/documents/found-card";
-import { StatusBadge } from "@/components/documents/status-badge";
+import { LostCard } from "@/components/documents/lost-card";
+import { LoadError, Loading } from "@/components/documents/list-state";
+import { errorMessage } from "@/lib/api/client";
+import { useCollectionPoints, usePublicList } from "@/lib/api/public";
 import {
-  foundReports,
-  lostReports,
   faqs,
   HERO_IMAGE,
-  documentTypeLabel,
 } from "@/lib/data";
-import { formatDatePt } from "@/lib/format";
 
 const STEPS = [
   {
@@ -82,8 +81,9 @@ const TRUST = [
 export default function HomePage() {
   const [query, setQuery] = useState("");
   const router = useRouter();
-  const recentFound = foundReports.slice(0, 3);
-  const recentLost = lostReports.slice(0, 3);
+  const found = usePublicList("found", { perPage: 3 });
+  const lost = usePublicList("lost", { perPage: 3 });
+  const points = useCollectionPoints();
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -196,17 +196,21 @@ export default function HomePage() {
               </Link>
             </Button>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recentFound.map((r) => (
-              <Link
-                key={r.id}
-                href={`/achados/${r.id}`}
-                className="transition-transform hover:-translate-y-1"
-              >
-                <FoundCard report={r} />
-              </Link>
-            ))}
-          </div>
+          {found.isPending ? (
+            <Loading />
+          ) : found.isError ? (
+            <LoadError message={errorMessage(found.error)} onRetry={() => found.refetch()} />
+          ) : found.data.items.length === 0 ? (
+            <p className="text-center text-muted-foreground">Ainda não há achados publicados.</p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {found.data.items.map((r) => (
+                <Link key={r.code} href={`/achados/${r.code}`} className="transition-transform hover:-translate-y-1">
+                  <FoundCard report={r} />
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -232,26 +236,19 @@ export default function HomePage() {
             </Link>
           </Button>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {recentLost.map((r) => (
-            <Card key={r.id}>
-              <CardContent>
-                <div className="space-y-2">
-                  <StatusBadge status={r.status} className="w-fit" />
-                  <h3 className="font-semibold leading-tight">
-                    {documentTypeLabel(r.type)}
-                  </h3>
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  <p>
-                    Zona aproximada: {r.municipality}, {r.neighbourhood}
-                  </p>
-                  <p>Perdido em {formatDatePt(r.lostDate)}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+          {lost.isPending ? (
+            <Loading />
+          ) : lost.isError ? (
+            <LoadError message={errorMessage(lost.error)} onRetry={() => lost.refetch()} />
+          ) : lost.data.items.length === 0 ? (
+            <p className="text-center text-muted-foreground">Ainda não há perdas publicadas.</p>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-3">
+              {lost.data.items.map((r) => (
+                <LostCard key={r.code} report={r} />
+              ))}
+            </div>
+          )}
       </section>
 
       {/* Segurança e confiança */}
@@ -298,18 +295,14 @@ export default function HomePage() {
               apresentada como parceria formalmente estabelecida.
             </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-2">
-                <BadgeCheck className="h-4 w-4 text-primary" /> Esquadra da
-                Maianga (demonstração)
-              </li>
-              <li className="flex items-center gap-2">
-                <BadgeCheck className="h-4 w-4 text-primary" /> Posto de Recolha
-                do Ingombota
-              </li>
-              <li className="flex items-center gap-2">
-                <BadgeCheck className="h-4 w-4 text-primary" /> Centro
-                Comunitário do Kilamba
-              </li>
+              {points.data?.map((point) => (
+                <li key={point.id} className="flex items-center gap-2">
+                  <BadgeCheck className="h-4 w-4 shrink-0 text-primary" /> {point.name}
+                  {point.municipality ? ` — ${point.municipality}` : ""}
+                </li>
+              ))}
+              {points.data?.length === 0 && <li>Ainda não há pontos de recolha registados.</li>}
+              {points.isError && <li>Não foi possível carregar os pontos de recolha.</li>}
             </ul>
           </div>
           <Card>

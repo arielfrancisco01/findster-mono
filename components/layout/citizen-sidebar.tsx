@@ -17,6 +17,7 @@ import {
   MapPin,
   Menu,
   X,
+  Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import { Separator } from "../ui/separator";
 
 const NAV = [
   { href: "/cidadao", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/cidadao/procurar", label: "Procurar o meu documento", icon: Search },
   {
     href: "/cidadao/comunicar-perda",
     label: "Comunicar perda",

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,76 +15,48 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FoundCard } from "@/components/documents/found-card";
-import { StatusBadge } from "@/components/documents/status-badge";
-import {
-  foundReports,
-  lostReports,
-  DOCUMENT_TYPES,
-  MUNICIPALITIES,
-  documentTypeLabel,
-} from "@/lib/data";
-import { formatDatePt } from "@/lib/format";
-import type { DocumentType, Municipality } from "@/lib/types";
+import { LoadError, Loading, Pager } from "@/components/documents/list-state";
+import { LostCard } from "@/components/documents/lost-card";
+import { errorMessage } from "@/lib/api/client";
+import { useDocumentTypes, useMunicipalities, usePublicList } from "@/lib/api/public";
 
 export default function PesquisaPage() {
   const params = useSearchParams();
-  const initialQ = params.get("q") ?? "";
-  const [q, setQ] = useState(initialQ);
-  const [type, setType] = useState<string>("todos");
-  const [municipality, setMunicipality] = useState<string>("todos");
-  const [status, setStatus] = useState<string>("ativos");
+  const urlQ = params.get("q") ?? "";
+  const [q, setQ] = useState(urlQ);
+  const [term, setTerm] = useState(urlQ);
+  const [type, setType] = useState("todos");
+  const [municipality, setMunicipality] = useState("todos");
+  const [page, setPage] = useState(1);
 
-  const normalize = (s: string) =>
-    s
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
+  // A pesquisa do cabeçalho altera o URL mesmo já estando nesta página.
+  useEffect(() => {
+    setQ(urlQ);
+    setTerm(urlQ);
+    setPage(1);
+  }, [urlQ]);
 
-  const foundResults = useMemo(() => {
-    const terms = normalize(q);
-    return foundReports.filter((r) => {
-      if (
-        status === "ativos" &&
-        (r.status === "devolvido" || r.status === "encerrado")
-      )
-        return false;
-      if (type !== "todos" && r.type !== (type as DocumentType)) return false;
-      if (
-        municipality !== "todos" &&
-        r.municipality !== (municipality as Municipality)
-      )
-        return false;
-      if (!terms) return true;
-      const haystack = normalize(
-        `${documentTypeLabel(r.type)} ${r.municipality} ${r.neighbourhood} ${r.landmark ?? ""} ${r.description ?? ""}`,
-      );
-      return terms.split(/\s+/).every((t) => haystack.includes(t));
-    });
-  }, [q, type, municipality, status]);
+  const types = useDocumentTypes();
+  const municipalities = useMunicipalities();
+  const filters = {
+    q: term,
+    type: type === "todos" ? undefined : type,
+    municipalityId: municipality === "todos" ? undefined : municipality,
+    page,
+  };
+  const found = usePublicList("found", filters);
+  const lost = usePublicList("lost", filters);
 
-  const lostResults = useMemo(() => {
-    const terms = normalize(q);
-    return lostReports.filter((r) => {
-      if (
-        status === "ativos" &&
-        (r.status === "devolvido" || r.status === "encerrado")
-      )
-        return false;
-      if (type !== "todos" && r.type !== (type as DocumentType)) return false;
-      if (
-        municipality !== "todos" &&
-        r.municipality !== (municipality as Municipality)
-      )
-        return false;
-      if (!terms) return true;
-      const haystack = normalize(
-        `${documentTypeLabel(r.type)} ${r.municipality} ${r.neighbourhood} ${r.landmark ?? ""} ${r.description ?? ""}`,
-      );
-      return terms.split(/\s+/).every((t) => haystack.includes(t));
-    });
-  }, [q, type, municipality, status]);
-
-  const total = foundResults.length + lostResults.length;
+  const foundResults = found.data?.items ?? [];
+  const lostResults = lost.data?.items ?? [];
+  const pending = found.isPending || lost.isPending;
+  const failed = found.error ?? lost.error;
+  const total = (found.data?.meta.total ?? 0) + (lost.data?.meta.total ?? 0);
+  const lastPage = Math.max(found.data?.meta.last_page ?? 1, lost.data?.meta.last_page ?? 1);
+  const change = (set: (value: string) => void) => (value: string) => {
+    set(value);
+    setPage(1);
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-14 space-y-8">
@@ -94,13 +66,18 @@ export default function PesquisaPage() {
           Pesquise por tipo, zona ou palavra-chave. Os resultados respeitam a
           protecção de dados: nenhuma informação identificativa é apresentada.
         </p>
+        <p className="text-sm">
+          Procura o seu documento?{" "}
+          <Link href="/cidadao/procurar" className="font-medium text-primary underline">Procure pelo número</Link>.
+        </p>
       </div>
       <Card>
         <CardContent>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              setQ(q);
+              setTerm(q);
+              setPage(1);
             }}
             className="flex gap-4"
           >
@@ -118,20 +95,20 @@ export default function PesquisaPage() {
             </div>
             <Button type="submit">Pesquisar</Button>
           </form>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <label className="block text-xs font-medium text-muted-foreground">
                 Tipo de documento
               </label>
-              <Select value={type} onValueChange={setType}>
+              <Select value={type} onValueChange={change(setType)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todos">Todos os tipos</SelectItem>
-                  {DOCUMENT_TYPES.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
+                  {types.data?.map((t) => (
+                    <SelectItem key={t.slug} value={t.slug}>
+                      {t.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -141,86 +118,28 @@ export default function PesquisaPage() {
               <label className="block text-xs font-medium text-muted-foreground">
                 Município
               </label>
-              <Select value={municipality} onValueChange={setMunicipality}>
+              <Select value={municipality} onValueChange={change(setMunicipality)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todos">Todos os municípios</SelectItem>
-                  {MUNICIPALITIES.map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {m}
+                  {municipalities.data?.map((m) => (
+                    <SelectItem key={m.id} value={String(m.id)}>
+                      {m.name}
                     </SelectItem>
                   ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <label className="block text-xs font-medium text-muted-foreground">
-                Estado
-              </label>
-              <Select value={status} onValueChange={setStatus}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ativos">Em curso</SelectItem>
-                  <SelectItem value="todos">Todos</SelectItem>
-                  <SelectItem value="devolvido">Devolvido</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
         </CardContent>
       </Card>
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <SlidersHorizontal size="16" />
-        {total === 0
-          ? "Sem resultados para os filtros escolhidos."
-          : `${total} resultado${total === 1 ? "" : "s"} encontrado${total === 1 ? "" : "s"}.`}
-      </div>
-      {foundResults.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Achados correspondentes</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {foundResults.map((r) => (
-              <Link
-                key={r.id}
-                href={`/achados/${r.id}`}
-                className="transition-transform hover:-translate-y-1"
-              >
-                <FoundCard report={r} />
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-      {lostResults.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Perdas correspondentes</h2>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {lostResults.map((r) => (
-              <Card key={r.id}>
-                <CardContent>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold leading-tight">
-                      {documentTypeLabel(r.type)}
-                    </h3>
-                    <StatusBadge status={r.status} />
-                  </div>
-                  <div className="text-sm text-muted-foreground">
-                    <p>
-                      Zona aproximada: {r.municipality}, {r.neighbourhood}
-                    </p>
-                    <p>Perdido em {formatDatePt(r.lostDate)}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-      )}
-      {total !== 0 && (
+      {pending ? (
+        <Loading />
+      ) : failed ? (
+        <LoadError message={errorMessage(failed)} onRetry={() => { found.refetch(); lost.refetch(); }} />
+      ) : total === 0 ? (
         <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center space-y-4">
           <Inbox size="40" className="text-muted-foreground" />
           <div className="space-y-2">
@@ -231,6 +150,36 @@ export default function PesquisaPage() {
             </p>
           </div>
         </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <SlidersHorizontal size="16" />
+            {total === 1 ? "1 resultado encontrado." : `${total} resultados encontrados.`}
+          </div>
+          {foundResults.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-lg font-semibold">Achados correspondentes</h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {foundResults.map((r) => (
+                  <Link key={r.code} href={`/achados/${r.code}`} className="transition-transform hover:-translate-y-1">
+                    <FoundCard report={r} />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+          {lostResults.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-lg font-semibold">Perdas correspondentes</h2>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {lostResults.map((r) => (
+                  <LostCard key={r.code} report={r} />
+                ))}
+              </div>
+            </section>
+          )}
+          <Pager page={page} last={lastPage} onChange={setPage} />
+        </>
       )}
     </div>
   );

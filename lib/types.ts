@@ -1,45 +1,50 @@
 export type DocumentType =
-  | "bilhete_identidade"
-  | "passaporte"
-  | "carta_conducao"
-  | "cartao_eleitor"
-  | "cartao_profissional"
-  | "outro";
+  | 'bilhete_identidade'
+  | 'passaporte'
+  | 'carta_conducao'
+  | 'cartao_eleitor'
+  | 'cartao_profissional'
+  | 'outro';
 
 export type DocumentStatus =
-  | "pendente"
-  | "em_processamento"
-  | "em_verificacao"
-  | "publicado"
-  | "possivel_correspondencia"
-  | "em_recuperacao"
-  | "devolvido"
-  | "encerrado";
+  | 'pendente'
+  | 'em_processamento'
+  | 'em_verificacao'
+  | 'publicado'
+  | 'com_correspondencia'
+  | 'rejeitado'
+  | 'possivel_correspondencia'
+  | 'em_recuperacao'
+  | 'devolvido'
+  | 'encerrado';
 
 export type Municipality =
-  | "Ingombota"
-  | "Maianga"
-  | "Rangel"
-  | "Sambizanga"
-  | "Cazenga"
-  | "Viana"
-  | "Talatona"
-  | "Belas"
-  | "Cacuaco"
-  | "Kilamba Kiaxi";
+  | 'Ingombota'
+  | 'Maianga'
+  | 'Rangel'
+  | 'Sambizanga'
+  | 'Cazenga'
+  | 'Viana'
+  | 'Talatona'
+  | 'Belas'
+  | 'Cacuaco'
+  | 'Kilamba Kiaxi';
 
 export type MatchState =
-  "sem_correspondencia" | "possivel" | "em_analise" | "confirmada";
+  | 'sem_correspondencia'
+  | 'possivel'
+  | 'em_analise'
+  | 'confirmada';
 
 export type RequestStatus =
-  | "submetido"
-  | "em_analise"
-  | "informacao_adicional"
-  | "aprovado"
-  | "rejeitado"
-  | "entregue";
+  | 'submetido'
+  | 'em_analise'
+  | 'informacao_adicional'
+  | 'aprovado'
+  | 'rejeitado'
+  | 'entregue';
 
-export type UserRole = "cidadao" | "operador" | "administrador";
+export type UserRole = 'cidadao' | 'operador' | 'administrador';
 
 export interface LostReport {
   id: string;
@@ -59,7 +64,7 @@ export interface FoundReport {
   id: string;
   reporterId: string | null;
   reporterName: string;
-  type: DocumentType | "nao_identificado";
+  type: DocumentType | 'nao_identificado';
   foundDate: string;
   municipality: Municipality;
   neighbourhood: string;
@@ -110,13 +115,13 @@ export interface Notification {
   id: string;
   userId: string;
   type:
-    | "registo_submetido"
-    | "documento_publicado"
-    | "possivel_correspondencia"
-    | "novo_pedido"
-    | "pedido_aprovado"
-    | "pedido_rejeitado"
-    | "entrega_registada";
+    | 'registo_submetido'
+    | 'documento_publicado'
+    | 'possivel_correspondencia'
+    | 'novo_pedido'
+    | 'pedido_aprovado'
+    | 'pedido_rejeitado'
+    | 'entrega_registada';
   title: string;
   body: string;
   read: boolean;
