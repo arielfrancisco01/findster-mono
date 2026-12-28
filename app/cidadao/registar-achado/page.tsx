@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   ArrowRight,
   AlertCircle,
-  Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,18 +22,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
-import { DOCUMENT_TYPES, MUNICIPALITIES, documentTypeLabel } from "@/lib/data";
-import { ocrService } from "@/lib/services";
-import { cn } from "@/lib/utils";
-import type { Municipality } from "@/lib/types";
 import {
   Select,
   SelectContent,
@@ -42,65 +35,95 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { errorMessage, fieldErrors } from "@/lib/api/client";
+import {
+  acceptReading,
+  createFoundDraft,
+  readDocument,
+  submitDocument,
+  updateDocument,
+  uploadPhoto,
+} from "@/lib/api/documents";
+import { useDocumentTypes, useMunicipalities } from "@/lib/api/public";
+import type { DocumentStatus, OcrProcess } from "@/lib/api/types";
+import { isValidNumber, normalizeNumber } from "@/lib/document-number";
+import { formatDatePt } from "@/lib/format";
+import { preparePhoto } from "@/lib/image";
+import { cn } from "@/lib/utils";
 
-interface OcrFieldState {
-  key: string;
-  label: string;
-  value: string;
-  confidence: number;
-  verified: boolean;
-}
+const TYPE_MESSAGES: Partial<Record<OcrProcess["type_status"], string>> = {
+  sugerido: "Parece ser o tipo indicado abaixo. Confirme.",
+  tipo_diferente:
+    "A fotografia parece ser de outro tipo de documento. Verifique o tipo.",
+  tipo_nao_confirmado:
+    "Não foi possível confirmar o tipo. Verifique o tipo e os dados.",
+  varios_documentos:
+    "Parece haver mais do que um documento na fotografia. Volte ao início e fotografe apenas um.",
+  tipo_nao_reconhecido:
+    "Não reconhecemos o tipo. Escolha-o e preencha os dados.",
+};
 
-const OCR_STAGES = [
-  "A receber imagem...",
-  "A processar com Google Cloud Vision (simulado)...",
-  "A identificar tipo de documento...",
-  "A extrair campos disponíveis...",
+const STEPS_TITLES = [
+  "Carregamento da imagem",
+  "Informações do achado",
+  "Leitura e revisão",
+  "Confirmação",
 ];
 
 export default function RegistarAchadoPage() {
   const router = useRouter();
+  const types = useDocumentTypes();
+  const municipalities = useMunicipalities();
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
 
-  // Step 1 — image
+  // O rascunho é criado no servidor ao avançar do primeiro passo.
+  const [code, setCode] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string>("");
+  const [preview, setPreview] = useState("");
+  const [uploaded, setUploaded] = useState(false);
   const [dragOver, setDragOver] = useState(false);
 
-  // Step 2 — info
-  const [type, setType] = useState<string>("nao_sei");
+  const [typeId, setTypeId] = useState("nao_sei");
   const [foundDate, setFoundDate] = useState("");
-  const [municipality, setMunicipality] = useState<Municipality | "">("");
+  const [municipality, setMunicipality] = useState("");
   const [neighbourhood, setNeighbourhood] = useState("");
   const [landmark, setLandmark] = useState("");
   const [description, setDescription] = useState("");
 
-  // Step 3 — OCR
-  const [ocrStage, setOcrStage] = useState(0);
-  const [ocrProgress, setOcrProgress] = useState(0);
-  const [ocrDone, setOcrDone] = useState(false);
-  const [ocrType, setOcrType] = useState("");
-  const [fields, setFields] = useState<OcrFieldState[]>([]);
+  const [consent, setConsent] = useState(false);
+  const [reading, setReading] = useState<OcrProcess | null>(null);
+  const [manual, setManual] = useState(false);
+  const [name, setName] = useState("");
+  const [number, setNumber] = useState("");
 
-  // Step 4 — publish
-  const [publishPublic, setPublishPublic] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
+  const [truthful, setTruthful] = useState(false);
+  const [done, setDone] = useState<DocumentStatus | null>(null);
+
+  const type = types.data?.find((t) => String(t.id) === typeId);
+  const reviewing = manual || reading !== null;
+
+  const setPhoto = (next: File | null) => {
+    if (preview) URL.revokeObjectURL(preview);
+    setFile(next);
+    setPreview(next ? URL.createObjectURL(next) : "");
+    // Outra fotografia invalida o envio e a leitura anteriores.
+    setUploaded(false);
+    setReading(null);
+    setManual(false);
+    setName("");
+    setNumber("");
+  };
 
   const acceptFile = (f: File | undefined) => {
     setError("");
     if (!f) return;
-    if (!f.type.startsWith("image/")) {
-      setError("Formato inválido. Selecione uma imagem (JPG ou PNG).");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
+      setError("Formato inválido. Seleccione uma imagem JPG, PNG ou WebP.");
       return;
     }
-    if (f.size > 8 * 1024 * 1024) {
-      setError("Ficheiro demasiado grande. O limite é 8 MB.");
-      return;
-    }
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
+    setPhoto(f);
   };
 
   const onDrop = (e: React.DragEvent) => {
@@ -109,54 +132,136 @@ export default function RegistarAchadoPage() {
     acceptFile(e.dataTransfer.files?.[0]);
   };
 
+  /** Executa um passo no servidor, com indicador e mensagem de erro. */
+  const run = async (label: string, task: () => Promise<void>) => {
+    setBusy(label);
+    setError("");
+    try {
+      await task();
+    } catch (err) {
+      setError(errorMessage(err));
+      const fields = Object.keys(fieldErrors(err));
+      if (fields.includes("image")) setStep(0);
+      else if (
+        fields.some((k) =>
+          [
+            "event_date",
+            "municipality_id",
+            "neighbourhood",
+            "landmark",
+            "description",
+          ].includes(k),
+        )
+      )
+        setStep(1);
+      else if (
+        fields.some((k) => k === "document_type_id" || k.startsWith("fields"))
+      )
+        setStep(2);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const sendPhoto = () =>
+    run("A enviar a fotografia...", async () => {
+      if (!file) return;
+      let draft = code;
+      if (!draft) {
+        draft = (await createFoundDraft()).code;
+        setCode(draft);
+      }
+      if (!uploaded) {
+        await uploadPhoto(draft, await preparePhoto(file));
+        setUploaded(true);
+      }
+      setStep(1);
+    });
+
+  const saveDetails = () =>
+    run("A guardar...", async () => {
+      await updateDocument(code, {
+        document_type_id: type?.id ?? null,
+        event_date: foundDate,
+        municipality_id: Number(municipality),
+        neighbourhood: neighbourhood.trim(),
+        landmark: landmark.trim() || null,
+        description: description.trim() || null,
+      });
+      setStep(2);
+    });
+
+  const read = () =>
+    run("A ler o documento...", async () => {
+      try {
+        const process = await readDocument(code);
+        setReading(process);
+        setManual(false);
+        const suggested = process.suggested_type;
+        if (!type && suggested) setTypeId(String(suggested.id));
+        const value = (key: "nome" | "numero") =>
+          process.suggestions.find((s) => s.key === key)?.value ?? "";
+        setName(value("nome"));
+        setNumber(value("numero"));
+      } catch (err) {
+        // Sem leitura automática, o registo continua à mão.
+        setManual(true);
+        throw err;
+      }
+    });
+
+  const saveFields = () => {
+    if (!type) return setError("Escolha o tipo de documento.");
+    if (name.trim().length < 3)
+      return setError("Indique o nome completo que está no documento.");
+    if (!isValidNumber(number, type.number_format)) {
+      const { hint, example } = type.number_format;
+      return setError(example ? `${hint} Exemplo: ${example}` : hint);
+    }
+    run("A guardar...", async () => {
+      const fields = { nome: name.trim(), numero: normalizeNumber(number) };
+      // «ocr/accept» só existe quando há uma leitura para rever; senão grava-se à mão.
+      if (
+        reading?.status === "aguarda_revisao" ||
+        reading?.status === "concluido_com_avisos"
+      ) {
+        await acceptReading(code, type.id, fields);
+        // Uma leitura só se aceita uma vez: correcções posteriores vão por PATCH.
+        setReading({ ...reading, status: "concluido" });
+      } else {
+        await updateDocument(code, { document_type_id: type.id });
+        await updateDocument(code, { fields });
+      }
+      setStep(3);
+    });
+  };
+
+  const submit = () =>
+    run("A submeter...", async () => {
+      const document = await submitDocument(code);
+      setDone(document.status);
+    });
+
   const next = () => {
     setError("");
-    if (step === 0 && !file) {
-      setError("Carregue a fotografia do documento encontrado.");
-      return;
+    if (step === 0) {
+      if (!file)
+        return setError("Carregue a fotografia do documento encontrado.");
+      return sendPhoto();
     }
     if (step === 1) {
       if (!foundDate) return setError("Indique a data do achado.");
       if (!municipality) return setError("Seleccione o município.");
       if (!neighbourhood.trim()) return setError("Indique o bairro.");
+      return saveDetails();
     }
-    if (step === 2 && !ocrDone) {
-      runOcr();
-      return;
-    }
-    setStep((s) => Math.min(s + 1, 3));
-  };
-
-  const runOcr = async () => {
-    if (!file) return;
-    setStep(2);
-    setOcrDone(false);
-    for (let i = 0; i < OCR_STAGES.length; i++) {
-      setOcrStage(i);
-      setOcrProgress(Math.round(((i + 1) / OCR_STAGES.length) * 90));
-      await new Promise((r) => setTimeout(r, 600));
-    }
-    const result = await ocrService.processImage(file.name);
-    setOcrType(result.type);
-    setFields(result.fields.map((f) => ({ ...f, verified: false })));
-    setOcrProgress(100);
-    setOcrDone(true);
-  };
-
-  const toggleField = (key: string) =>
-    setFields((fs) =>
-      fs.map((f) => (f.key === key ? { ...f, verified: !f.verified } : f)),
-    );
-
-  const submit = async () => {
-    setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 900));
-    setSubmitting(false);
-    setDone(true);
+    if (step === 2) return saveFields();
+    if (!truthful) return setError("Confirme que os dados são verdadeiros.");
+    return submit();
   };
 
   if (done) {
-    const newId = "A-" + (2037 + Math.floor(Math.random() * 40));
+    const published = done === "publicado" || done === "com_correspondencia";
     return (
       <Card className="mx-auto max-w-lg text-center">
         <CardContent className="flex flex-col items-center p-8">
@@ -164,51 +269,30 @@ export default function RegistarAchadoPage() {
             <ShieldCheck className="h-7 w-7" />
           </span>
           <h1 className="mt-4 text-xl font-bold">
-            Achado registado e publicado com protecção
+            {published ? "Achado publicado" : "Achado em verificação"}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             O registo{" "}
-            <span className="font-medium text-foreground">{newId}</span> foi
-            criado. Foi gerada uma versão pública protegida da imagem, com os
-            campos pessoais ocultos e sem número de identificação. A imagem
-            original permanece em armazenamento privado e não pode ser
-            recuperada a partir do frontend.
+            <span className="font-medium text-foreground">{code}</span>{" "}
+            {published
+              ? "foi publicado com o número oculto e o nome mascarado. A fotografia original continua privada."
+              : "foi recebido e será revisto pela equipa antes de ser publicado. A fotografia continua privada."}
           </p>
-          <ul className="mt-4 w-full space-y-2 text-left text-sm">
-            {[
-              "Campos pessoais ocultados integralmente na versão pública.",
-              "Número de identificação não apresentado.",
-              "Descarregamento da imagem original indisponível.",
-              "Campos OCR revistos por si antes de serem considerados confirmados.",
-            ].map((t) => (
-              <li
-                key={t}
-                className="flex items-start gap-2 text-muted-foreground"
-              >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{" "}
-                {t}
-              </li>
-            ))}
-          </ul>
           <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button onClick={() => router.push("/cidadao/meus-documentos")}>
-              Ver os meus documentos
+            <Button onClick={() => router.push(`/cidadao/documentos/${code}`)}>
+              Ver o registo
             </Button>
-            <Button variant="outline" onClick={() => router.push("/cidadao")}>
-              Voltar ao dashboard
+            <Button
+              variant="outline"
+              onClick={() => router.push("/cidadao/meus-documentos")}
+            >
+              Os meus documentos
             </Button>
           </div>
         </CardContent>
       </Card>
     );
   }
-
-  const STEPS_TITLES = [
-    "Carregamento da imagem",
-    "Informações do achado",
-    "Processamento OCR",
-    "Publicação protegida",
-  ];
 
   return (
     <div className="space-y-6">
@@ -252,23 +336,12 @@ export default function RegistarAchadoPage() {
           <CardTitle className="text-lg">{STEPS_TITLES[step]}</CardTitle>
           {step === 0 && (
             <CardDescription>
-              Fotografias nítidas melhoram o reconhecimento. A imagem nunca é
-              publicada sem protecção.
-            </CardDescription>
-          )}
-          {step === 2 && (
-            <CardDescription>
-              Simulação da integração com Google Cloud Vision API
-              (DOCUMENT_TEXT_DETECTION).
-            </CardDescription>
-          )}
-          {step === 3 && (
-            <CardDescription>
-              A versão pública é gerada automaticamente com dados não sensíveis.
+              Fotografias nítidas melhoram o reconhecimento. A original nunca é
+              publicada.
             </CardDescription>
           )}
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           {error && (
             <Alert variant="destructive">
               <AlertCircle size="16" />
@@ -305,8 +378,7 @@ export default function RegistarAchadoPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          setFile(null);
-                          setPreview("");
+                          setPhoto(null);
                         }}
                       >
                         <Trash2 size="16" /> Remover
@@ -337,12 +409,12 @@ export default function RegistarAchadoPage() {
                       ou arraste e largue o ficheiro aqui
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      JPG ou PNG, até 8 MB
+                      JPG, PNG ou WebP
                     </p>
                     <input
                       id="achado-file"
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       className="hidden"
                       onChange={(e) => acceptFile(e.target.files?.[0])}
                     />
@@ -355,15 +427,15 @@ export default function RegistarAchadoPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="type">Tipo de documento</Label>
-                <Select value={type} onValueChange={setType}>
+                <Select value={typeId} onValueChange={setTypeId}>
                   <SelectTrigger id="type" className="w-full">
-                    <SelectValue placeholder="Seleccionar tipo de documento" />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="nao_sei">Não sei identificar</SelectItem>
-                    {DOCUMENT_TYPES.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>
-                        {t.label}
+                    {types.data?.map((t) => (
+                      <SelectItem key={t.id} value={String(t.id)}>
+                        {t.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -380,17 +452,14 @@ export default function RegistarAchadoPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="municipality">Município</Label>
-                <Select
-                  value={municipality}
-                  onValueChange={(v) => setMunicipality(v as Municipality)}
-                >
+                <Select value={municipality} onValueChange={setMunicipality}>
                   <SelectTrigger id="municipality" className="w-full">
                     <SelectValue placeholder="Seleccione..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {MUNICIPALITIES.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {m}
+                    {municipalities.data?.map((m) => (
+                      <SelectItem key={m.id} value={String(m.id)}>
+                        {m.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -402,11 +471,10 @@ export default function RegistarAchadoPage() {
                   id="neighbourhood"
                   value={neighbourhood}
                   onChange={(e) => setNeighbourhood(e.target.value)}
-                  placeholder="Ex.: Maianga Total"
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="landmark">Ponto de referência</Label>
+                <Label htmlFor="landmark">Ponto de referência (opcional)</Label>
                 <Input
                   id="landmark"
                   value={landmark}
@@ -415,187 +483,228 @@ export default function RegistarAchadoPage() {
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="description">Descrição adicional</Label>
+                <Label htmlFor="description">
+                  Descrição adicional (opcional)
+                </Label>
                 <Textarea
                   id="description"
+                  rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  rows={3}
-                  placeholder="Detalhes do local ou do estado do documento."
                 />
+                <p className="text-xs text-muted-foreground">
+                  A descrição é pública: não inclua nomes, números nem
+                  contactos.
+                </p>
               </div>
             </div>
           )}
+
           {step === 2 && (
             <div className="space-y-4">
-              {!ocrDone ? (
-                <div className="flex flex-col items-center py-8 space-y-4 text-center">
-                  <Loader2 size="16" className="animate-spin text-primary" />
-                  <div className="space-y-2">
-                    <p className="font-medium">A processar imagem...</p>
-                    <p className="text-sm text-muted-foreground">
-                      {OCR_STAGES[ocrStage]}
-                    </p>
+              {!reviewing ? (
+                <>
+                  <div className="flex items-start gap-2">
+                    <Checkbox
+                      id="consent"
+                      className="mt-1"
+                      checked={consent}
+                      onCheckedChange={(v) => setConsent(v === true)}
+                    />
+                    <label
+                      htmlFor="consent"
+                      className="text-sm leading-relaxed text-muted-foreground"
+                    >
+                      Autorizo a leitura automática da fotografia, que pode usar
+                      um serviço externo.
+                    </label>
                   </div>
-                  <Progress value={ocrProgress} className="w-full max-w-sm" />
-                </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button onClick={read} disabled={!consent || Boolean(busy)}>
+                      <ScanText size="16" /> Ler o documento
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setManual(true)}
+                      disabled={Boolean(busy)}
+                    >
+                      Preencher à mão
+                    </Button>
+                  </div>
+                </>
               ) : (
-                <div className="space-y-4">
-                  <Alert className="border-blue-200 bg-blue-50 text-blue-800">
-                    <ScanText size="16" />
-                    <AlertDescription>
-                      Documento identificado como{" "}
-                      <strong>{documentTypeLabel(ocrType)}</strong>. Reveja e
-                      confirme os campos extraídos antes de os dados serem
-                      considerados verificados.
-                    </AlertDescription>
-                  </Alert>
-                  <ul className="divide-y divide-border/70 rounded-lg border border-border">
-                    {fields.map((f) => (
-                      <li
-                        key={f.key}
-                        className="flex items-center gap-4 px-4 py-2"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs text-muted-foreground">
-                            {f.label}
-                          </p>
-                          <p className="truncate text-sm font-medium">
-                            {f.value}
-                          </p>
+                <>
+                  {reading &&
+                    (TYPE_MESSAGES[reading.type_status] ||
+                      reading.warnings.length > 0 ||
+                      reading.error) && (
+                      <Alert className="border-blue-200 bg-blue-50 text-blue-800">
+                        <ScanText size="16" />
+                        <AlertDescription>
+                          {[
+                            reading.error,
+                            TYPE_MESSAGES[reading.type_status],
+                            ...reading.warnings.map((w) => w.message),
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  <div className="space-y-2">
+                    <Label htmlFor="review-type">Tipo de documento</Label>
+                    <Select
+                      value={type ? typeId : ""}
+                      onValueChange={setTypeId}
+                    >
+                      <SelectTrigger id="review-type" className="w-full">
+                        <SelectValue placeholder="Escolha o tipo" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {types.data?.map((t) => (
+                          <SelectItem key={t.id} value={String(t.id)}>
+                            {t.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {(
+                    [
+                      {
+                        key: "nome",
+                        label: "Nome completo",
+                        value: name,
+                        set: setName,
+                        example: "",
+                      },
+                      {
+                        key: "numero",
+                        label: "Número do documento",
+                        value: number,
+                        set: setNumber,
+                        example: type?.number_format.example ?? "",
+                      },
+                    ] as const
+                  ).map((field) => {
+                    const suggestion = reading?.suggestions.find(
+                      (s) => s.key === field.key,
+                    );
+                    return (
+                      <div key={field.key} className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor={field.key}>{field.label}</Label>
+                          {suggestion && (
+                            <Badge variant="secondary">
+                              {suggestion.low_confidence
+                                ? "Confirme com atenção"
+                                : "Lido automaticamente"}
+                            </Badge>
+                          )}
                         </div>
-                        <Badge variant="secondary">
-                          {Math.round(f.confidence * 100)}%
-                        </Badge>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-muted-foreground">
-                            Confirmar
-                          </span>
-                          <Switch
-                            checked={f.verified}
-                            onCheckedChange={() => toggleField(f.key)}
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+                        <Input
+                          id={field.key}
+                          value={field.value}
+                          placeholder={field.example}
+                          autoComplete="off"
+                          spellCheck={false}
+                          onChange={(e) => field.set(e.target.value)}
+                        />
+                      </div>
+                    );
+                  })}
                   <p className="text-xs text-muted-foreground">
-                    A revisão humana dos campos extraídos deve ocorrer antes de
-                    os dados serem considerados verificados e utilizados como
-                    informação confirmada.
+                    Compare com a fotografia e corrija o que for preciso.
                   </p>
-                  <Button variant="outline" size="sm" onClick={runOcr}>
-                    Reprocessar imagem
-                  </Button>
-                </div>
+                  {preview && (
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-secondary">
+                      <Image
+                        src={preview}
+                        alt="Fotografia carregada"
+                        fill
+                        sizes="600px"
+                        className="object-contain"
+                        unoptimized
+                      />
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}
 
           {step === 3 && (
             <div className="space-y-4 text-sm">
-              <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-secondary/50 p-4">
-                <div>
-                  <p className="font-medium">
-                    Publicar versão pública protegida
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Criada automaticamente com os dados não sensíveis do
-                    formulário, sem esperar pela validação dos campos
-                    identificativos.
-                  </p>
-                </div>
-                <Switch
-                  checked={publishPublic}
-                  onCheckedChange={setPublishPublic}
-                />
-              </div>
-              <div className="rounded-lg border border-border p-4">
-                <p className="flex items-center gap-2 font-medium">
-                  <Lock size="16" className="text-primary" /> O que a versão
-                  pública garante
-                </p>
-                <ul className="mt-3 space-y-2 text-muted-foreground">
-                  {[
-                    "Oculta integralmente os campos pessoais.",
-                    "Não apresenta o número de identificação.",
-                    "Não permite descarregar a imagem original.",
-                    "Não disponibiliza metadados sensíveis.",
-                    "A imagem original permanece em armazenamento privado.",
-                  ].map((t) => (
-                    <li key={t} className="flex items-start gap-2">
-                      <ShieldCheck
-                        size="16"
-                        className="mt-1 shrink-0 text-emerald-600"
-                      />{" "}
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <Separator />
               <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
-                <div>
-                  <dt className="text-muted-foreground">Tipo</dt>
-                  <dd className="font-medium">
-                    {type === "nao_sei"
-                      ? ocrType
-                        ? documentTypeLabel(ocrType)
-                        : "Documento não identificado"
-                      : documentTypeLabel(type)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Data do achado</dt>
-                  <dd className="font-medium">{foundDate || "—"}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Município</dt>
-                  <dd className="font-medium">{municipality || "—"}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Bairro</dt>
-                  <dd className="font-medium">{neighbourhood || "—"}</dd>
-                </div>
-                <div className="sm:col-span-2">
-                  <dt className="text-muted-foreground">
-                    Campos OCR confirmados
-                  </dt>
-                  <dd className="font-medium">
-                    {fields.filter((f) => f.verified).length} de {fields.length}
-                  </dd>
-                </div>
+                {[
+                  ["Tipo", type?.name],
+                  ["Nome", name],
+                  ["Número", number.toUpperCase()],
+                  ["Data do achado", foundDate && formatDatePt(foundDate)],
+                  [
+                    "Município",
+                    municipalities.data?.find(
+                      (m) => String(m.id) === municipality,
+                    )?.name,
+                  ],
+                  ["Bairro", neighbourhood],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="font-medium">{value || "—"}</dd>
+                  </div>
+                ))}
               </dl>
+              <div className="rounded-lg border border-border p-4 text-muted-foreground">
+                O número nunca é publicado, o nome aparece mascarado e a
+                fotografia original fica privada. Se não for possível tapar os
+                dados na imagem, a equipa revê o registo antes de o publicar.
+              </div>
+              <div className="flex items-start gap-2">
+                <Checkbox
+                  id="truthful"
+                  className="mt-1"
+                  checked={truthful}
+                  onCheckedChange={(v) => setTruthful(v === true)}
+                />
+                <label
+                  htmlFor="truthful"
+                  className="leading-relaxed text-muted-foreground"
+                >
+                  Confirmo que os dados são verdadeiros.
+                </label>
+              </div>
             </div>
+          )}
+
+          {busy && (
+            <p
+              role="status"
+              className="flex items-center gap-2 text-sm text-muted-foreground"
+            >
+              <Loader2 size="16" className="animate-spin" /> {busy}
+            </p>
           )}
 
           <div className="flex justify-between">
             <Button
               variant="outline"
-              onClick={() => setStep((s) => Math.max(0, s - 1))}
-              disabled={submitting || (step === 2 && !ocrDone)}
+              onClick={() =>
+                step === 0 ? router.back() : setStep((s) => s - 1)
+              }
+              disabled={Boolean(busy)}
             >
               <ArrowLeft size="16" /> Anterior
             </Button>
-            {step < 3 ? (
-              <Button
-                onClick={next}
-                disabled={step === 2 && !ocrDone && ocrStage === 0 && false}
-              >
-                {step === 2 && !ocrDone ? (
-                  <>
-                    <ScanText size="16" /> Processar OCR
-                  </>
+            {(step !== 2 || reviewing) && (
+              <Button onClick={next} disabled={Boolean(busy)}>
+                {step === 3 ? (
+                  "Registar"
                 ) : (
                   <>
                     Continuar <ArrowRight size="16" />
                   </>
                 )}
-              </Button>
-            ) : (
-              <Button onClick={submit} disabled={submitting}>
-                {submitting && <Loader2 size="16" className="animate-spin" />}
-                Registar e publicar
               </Button>
             )}
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Loader2,
@@ -11,6 +11,7 @@ import {
   CreditCard,
   MapPin,
   Paperclip,
+  Search,
   ListChecks,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,9 +30,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/documents/status-badge";
-import { DOCUMENT_TYPES, MUNICIPALITIES, documentTypeLabel } from "@/lib/data";
+import { takeAlertDraft } from "@/lib/alert-draft";
+import { errorMessage, fieldErrors } from "@/lib/api/client";
+import { createLostAlert } from "@/lib/api/documents";
+import { useDocumentTypes, useMunicipalities } from "@/lib/api/public";
+import { isValidNumber, normalizeNumber } from "@/lib/document-number";
+import { formatDatePt } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DocumentType, Municipality } from "@/lib/types";
 import {
   Select,
   SelectContent,
@@ -42,50 +47,69 @@ import {
 
 const STEPS = [
   { title: "Tipo de documento", icon: CreditCard },
-  { title: "Informações sobre a perda", icon: MapPin },
+  { title: "Onde e quando (opcional)", icon: MapPin },
   { title: "Informação adicional", icon: Paperclip },
   { title: "Confirmação", icon: ListChecks },
 ];
 
 interface FormState {
-  type: DocumentType | "";
+  type: string;
+  name: string;
+  number: string;
   lostDate: string;
-  municipality: Municipality | "";
+  municipality: string;
   neighbourhood: string;
   landmark: string;
   description: string;
-  photoName: string;
   truthful: boolean;
-  consent: boolean;
 }
 
 export default function ComunicarPerdaPage() {
   const router = useRouter();
+  const types = useDocumentTypes();
+  const municipalities = useMunicipalities();
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<{ code: string; hasMatch: boolean } | null>(
+    null,
+  );
   const [error, setError] = useState("");
   const [form, setForm] = useState<FormState>({
     type: "",
+    name: "",
+    number: "",
     lostDate: "",
     municipality: "",
     neighbourhood: "",
     landmark: "",
     description: "",
-    photoName: "",
     truthful: false,
-    consent: false,
   });
+
+  // Tipo e número vindos de «Procurar o meu documento».
+  useEffect(() => {
+    const draft = takeAlertDraft();
+    if (draft)
+      setForm((f) => ({ ...f, type: draft.typeId, number: draft.number }));
+  }, []);
+
+  const type = types.data?.find((t) => String(t.id) === form.type);
+  const municipalityName = municipalities.data?.find(
+    (m) => String(m.id) === form.municipality,
+  )?.name;
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
   const validateStep = (): string => {
-    if (step === 0 && !form.type) return "Seleccione o tipo de documento.";
-    if (step === 1) {
-      if (!form.lostDate) return "Indique a data aproximada da perda.";
-      if (!form.municipality) return "Seleccione o município.";
-      if (!form.neighbourhood.trim()) return "Indique o bairro.";
+    if (step === 0) {
+      if (!type) return "Seleccione o tipo de documento.";
+      if (form.name.trim().length < 3)
+        return "Indique o nome completo que está no documento.";
+      if (!isValidNumber(form.number, type.number_format)) {
+        const { hint, example } = type.number_format;
+        return example ? `${hint} Exemplo: ${example}` : hint;
+      }
     }
     if (step === 2 && !form.truthful)
       return "Confirme que os dados fornecidos são verdadeiros.";
@@ -99,15 +123,39 @@ export default function ComunicarPerdaPage() {
   };
 
   const submit = async () => {
+    if (!type) return;
     setSubmitting(true);
     setError("");
-    await new Promise((r) => setTimeout(r, 900));
-    setSubmitting(false);
-    setDone(true);
+    try {
+      const result = await createLostAlert({
+        document_type_id: type.id,
+        number: normalizeNumber(form.number),
+        name: form.name.trim(),
+        truthful: form.truthful,
+        event_date: form.lostDate || undefined,
+        municipality_id: form.municipality
+          ? Number(form.municipality)
+          : undefined,
+        neighbourhood: form.neighbourhood.trim() || undefined,
+        landmark: form.landmark.trim() || undefined,
+        description: form.description.trim() || undefined,
+      });
+      setDone({ code: result.document.code, hasMatch: result.has_match });
+    } catch (err) {
+      setError(errorMessage(err));
+      const fields = Object.keys(fieldErrors(err));
+      // Volta ao passo onde está o campo recusado.
+      if (
+        fields.some((k) => ["document_type_id", "number", "name"].includes(k))
+      )
+        setStep(0);
+      else if (fields.length) setStep(1);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (done) {
-    const newId = "P-" + (1047 + Math.floor(Math.random() * 40));
     return (
       <Card className="mx-auto max-w-lg text-center">
         <CardContent className="flex flex-col items-center">
@@ -118,18 +166,24 @@ export default function ComunicarPerdaPage() {
             <h1 className="text-xl font-bold">Registo criado com sucesso</h1>
             <p className="text-sm leading-relaxed text-muted-foreground">
               A comunicação de perda{" "}
-              <span className="font-medium text-foreground">{newId}</span> foi
-              registada e está disponível no seu dashboard. O sistema ficou
-              preparado para procurar correspondências com documentos
-              encontrados.
+              <span className="font-medium text-foreground">{done.code}</span>{" "}
+              foi registada.{" "}
+              {done.hasMatch
+                ? "Já existe um documento encontrado com este número."
+                : "Será avisado se o documento aparecer."}
             </p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button onClick={() => router.push("/cidadao/meus-documentos")}>
-              Ver os meus documentos
-            </Button>
-            <Button variant="outline" onClick={() => router.push("/cidadao")}>
-              Voltar ao dashboard
+            {done.hasMatch && (
+              <Button onClick={() => router.push("/cidadao/procurar")}>
+                <Search size="16" /> Ver o documento encontrado
+              </Button>
+            )}
+            <Button
+              variant={done.hasMatch ? "outline" : "default"}
+              onClick={() => router.push(`/cidadao/documentos/${done.code}`)}
+            >
+              Ver o meu registo
             </Button>
           </div>
         </CardContent>
@@ -188,12 +242,12 @@ export default function ComunicarPerdaPage() {
           )}
           {step === 1 && (
             <CardDescription>
-              Informe onde e quando perdeu, com a precisão de que se lembra.
+              Preencha apenas o que souber: pode avançar sem indicar nada.
             </CardDescription>
           )}
           {step === 2 && (
             <CardDescription>
-              A fotografia é opcional e serve apenas para o processamento OCR.
+              Acrescente o que ajude, sem nomes nem números.
             </CardDescription>
           )}
           {step === 3 && (
@@ -208,27 +262,59 @@ export default function ComunicarPerdaPage() {
             </Alert>
           )}
           {step === 0 && (
-            <RadioGroup
-              value={form.type}
-              onValueChange={(v) => set("type", v as DocumentType)}
-              className="grid gap-4 sm:grid-cols-2"
-            >
-              {DOCUMENT_TYPES.map((t) => (
-                <Label
-                  key={t.value}
-                  htmlFor={t.value}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-4 rounded-lg border p-4 text-sm font-normal transition-colors",
-                    form.type === t.value
-                      ? "border-primary bg-primary-soft/60"
-                      : "hover:bg-secondary/60",
-                  )}
-                >
-                  <RadioGroupItem value={t.value} id={t.value} />
-                  {t.label}
-                </Label>
-              ))}
-            </RadioGroup>
+            <div className="space-y-4">
+              {types.isError && (
+                <p className="text-sm text-destructive">
+                  {errorMessage(types.error)}
+                </p>
+              )}
+              <RadioGroup
+                value={form.type}
+                onValueChange={(v) => set("type", v)}
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                {types.data?.map((t) => (
+                  <Label
+                    key={t.id}
+                    htmlFor={t.slug}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-4 rounded-lg border p-4 text-sm font-normal transition-colors",
+                      form.type === String(t.id)
+                        ? "border-primary bg-primary-soft/60"
+                        : "hover:bg-secondary/60",
+                    )}
+                  >
+                    <RadioGroupItem value={String(t.id)} id={t.slug} />
+                    {t.name}
+                  </Label>
+                ))}
+              </RadioGroup>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Nome completo no documento</Label>
+                  <Input
+                    id="name"
+                    value={form.name}
+                    onChange={(e) => set("name", e.target.value)}
+                    autoComplete="name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="number">Número do documento</Label>
+                  <Input
+                    id="number"
+                    value={form.number}
+                    onChange={(e) => set("number", e.target.value)}
+                    placeholder={type?.number_format.example ?? ""}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {type?.number_format.hint}
+                  </p>
+                </div>
+              </div>
+            </div>
           )}
           {step === 1 && (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -245,15 +331,15 @@ export default function ComunicarPerdaPage() {
                 <Label htmlFor="municipality">Município</Label>
                 <Select
                   value={form.municipality}
-                  onValueChange={(v) => set("municipality", v as Municipality)}
+                  onValueChange={(v) => set("municipality", v)}
                 >
                   <SelectTrigger id="municipality" className="w-full">
                     <SelectValue placeholder="Seleccione..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {MUNICIPALITIES.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {m}
+                    {municipalities.data?.map((m) => (
+                      <SelectItem key={m.id} value={String(m.id)}>
+                        {m.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -277,7 +363,12 @@ export default function ComunicarPerdaPage() {
                   placeholder="Ex.: Mercado do Sagrada Esperança"
                 />
               </div>
-              <div className="space-y-2 sm:col-span-2">
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4">
+              <div className="space-y-2">
                 <Label htmlFor="description">
                   Descrição complementar (opcional)
                 </Label>
@@ -289,37 +380,9 @@ export default function ComunicarPerdaPage() {
                   rows={3}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Não inclua números de identificação nem dados pessoais do
-                  titular.
+                  A descrição é pública: não inclua nomes, números nem
+                  contactos.
                 </p>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="photo">
-                  Fotografia do documento (opcional)
-                </Label>
-                <Input
-                  id="photo"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    set("photoName", e.target.files?.[0]?.name ?? "")
-                  }
-                />
-                {form.photoName && (
-                  <Alert className="border-blue-200 bg-blue-50 text-blue-800">
-                    <AlertCircle size="16" />
-                    <AlertDescription>
-                      Ao submeter, a imagem pode ser processada externamente
-                      para extrair informações por OCR. Os dados extraídos não
-                      são publicados.
-                    </AlertDescription>
-                  </Alert>
-                )}
               </div>
               <div className="flex items-start gap-2">
                 <Checkbox
@@ -336,39 +399,34 @@ export default function ComunicarPerdaPage() {
                   titular do documento ou o seu representante legítimo.
                 </label>
               </div>
-              <div className="flex items-start gap-2">
-                <Checkbox
-                  id="consent"
-                  checked={form.consent}
-                  onCheckedChange={(v) => set("consent", v === true)}
-                  className="mt-1"
-                />
-                <label
-                  htmlFor="consent"
-                  className="text-sm leading-relaxed text-muted-foreground"
-                >
-                  Consentimento para o processamento da imagem, caso seja
-                  submetida para OCR.
-                </label>
-              </div>
             </div>
           )}
           {step === 3 && (
             <div className="space-y-4 text-sm">
               <div className="rounded-lg border border-border bg-secondary/50 p-4 space-y-4">
                 <div className="flex items-center justify-between">
-                  <p className="font-medium">{documentTypeLabel(form.type)}</p>
+                  <p className="font-medium">{type?.name}</p>
                   <StatusBadge status="pendente" />
                 </div>
                 <Separator />
                 <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
                   <div>
+                    <dt className="text-muted-foreground">Nome</dt>
+                    <dd className="font-medium">{form.name}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Número</dt>
+                    <dd className="font-medium">{form.number.toUpperCase()}</dd>
+                  </div>
+                  <div>
                     <dt className="text-muted-foreground">Data da perda</dt>
-                    <dd className="font-medium">{form.lostDate || "—"}</dd>
+                    <dd className="font-medium">
+                      {form.lostDate ? formatDatePt(form.lostDate) : "—"}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Município</dt>
-                    <dd className="font-medium">{form.municipality || "—"}</dd>
+                    <dd className="font-medium">{municipalityName ?? "—"}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Bairro</dt>
@@ -382,18 +440,12 @@ export default function ComunicarPerdaPage() {
                     <dt className="text-muted-foreground">Descrição</dt>
                     <dd className="font-medium">{form.description || "—"}</dd>
                   </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-muted-foreground">Fotografia</dt>
-                    <dd className="font-medium">
-                      {form.photoName || "Não submetida"}
-                    </dd>
-                  </div>
                 </dl>
               </div>
               <p className="text-xs text-muted-foreground">
-                Após submeter, o registo passa a estar visível apenas na sua
-                área privada, com dados protegidos, e o sistema procura
-                correspondências automaticamente.
+                Após submeter, o registo aparece na lista pública de perdidos
+                com o nome mascarado e sem o número, e o sistema procura
+                correspondências.
               </p>
             </div>
           )}

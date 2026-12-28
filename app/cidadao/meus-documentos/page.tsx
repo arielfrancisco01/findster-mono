@@ -1,128 +1,116 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { FileWarning, HandHeart, Inbox } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { Camera, FilePlus2, FolderOpen } from "lucide-react";
+import { LoadError, Loading, Pager } from "@/components/documents/list-state";
 import { StatusBadge } from "@/components/documents/status-badge";
-import { lostReports, foundReports, documentTypeLabel } from "@/lib/data";
-import { formatDatePt } from "@/lib/format";
-import { useAuth } from "@/lib/auth-context";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { errorMessage } from "@/lib/api/client";
+import { myDocuments } from "@/lib/api/documents";
+import type { DocumentKind } from "@/lib/api/types";
+import { formatDatePt, formatZone } from "@/lib/format";
 
 export default function MeusDocumentosPage() {
-  const { user } = useAuth();
-  const myLost = lostReports.filter((r) => r.userId === user?.id);
-  const myFound = foundReports.filter((r) => r.reporterId === user?.id);
+  const [kind, setKind] = useState<DocumentKind | "all">("all");
+  const [page, setPage] = useState(1);
+  const list = useQuery({
+    queryKey: ["my-documents", kind, page],
+    queryFn: () => myDocuments(kind, page),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+  });
 
   return (
     <div className="space-y-6">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Os meus documentos</h1>
         <p className="text-muted-foreground">
-          Consulte o estado e o histórico dos registos que criou.
+          As perdas que comunicou e os achados que registou.
         </p>
       </div>
-      <Tabs defaultValue="perdidos" className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <Button asChild>
+          <Link href="/cidadao/comunicar-perda">
+            <FilePlus2 size="16" /> Comunicar perda
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/cidadao/registar-achado">
+            <Camera size="16" /> Registar achado
+          </Link>
+        </Button>
+      </div>
+      <Tabs
+        value={kind}
+        onValueChange={(v) => {
+          setKind(v as DocumentKind | "all");
+          setPage(1);
+        }}
+      >
         <TabsList>
-          <TabsTrigger value="perdidos" className="gap-2">
-            <FileWarning size="16" /> Perdidos ({myLost.length})
-          </TabsTrigger>
-          <TabsTrigger value="achados" className="gap-2">
-            <HandHeart size="16" /> Achados ({myFound.length})
-          </TabsTrigger>
+          <TabsTrigger value="all">Todos</TabsTrigger>
+          <TabsTrigger value="lost">Perdidos</TabsTrigger>
+          <TabsTrigger value="found">Achados</TabsTrigger>
         </TabsList>
-        <TabsContent value="perdidos">
-          {myLost.length == 0 ? (
-            <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center space-y-4">
-              <Inbox size="40" className="text-muted-foreground" />
-              <div className="space-y-2">
-                <p className="font-medium">Nenhuma perda comunicada</p>
-                <p className="max-w-sm text-sm text-muted-foreground">
-                  Quando comunicar um documento perdido, ele aparecerá aqui com
-                  o estado actualizado.
-                </p>
-              </div>
-              <Button asChild>
-                <Link href="/cidadao/comunicar-perda">Comunicar perda</Link>
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {myLost.map((r) => (
-                <Card key={r.id}>
-                  <CardContent className="flex flex-wrap items-center justify-between gap-4 space-y-0">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-4">
-                        <h3 className="font-semibold">
-                          {documentTypeLabel(r.type)}
-                        </h3>
-                        <StatusBadge status={r.status} />
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        {r.id} · {r.municipality}, {r.neighbourhood} · perdido
-                        em {formatDatePt(r.lostDate)}
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href="/cidadao/correspondencias">
-                          Ver correspondências
-                        </Link>
-                      </Button>
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href="/cidadao/pedidos">Histórico</Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </TabsContent>
-        <TabsContent value="achados">
-          {myFound.length === 0 ? (
-            <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center space-y-4">
-              <Inbox size="40" className="text-muted-foreground" />
-              <div className="space-y-2">
-                <p className="font-medium">Nenhum achado registado</p>
-                <p className="max-w-sm text-sm text-muted-foreground">
-                  Registe um documento que encontrou e ajude a devolvê-lo ao
-                  titular.
-                </p>
-              </div>
-              <Button asChild>
-                <Link href="/cidadao/registar-achado">Registar achado</Link>
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {myFound.map((r) => (
-                <Card key={r.id}>
-                  <CardContent className="flex flex-wrap items-center justify-between gap-4 space-y-0">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-4">
-                        <h3 className="font-semibold">
-                          {documentTypeLabel(r.type)}
-                        </h3>
-                        <StatusBadge status={r.status} />
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        {r.id} · {r.municipality}, {r.neighbourhood} ·
-                        encontrado em {formatDatePt(r.foundDate)} · OCR{" "}
-                        {r.ocrReviewed ? "revisto" : "por rever"}
-                      </p>
-                    </div>
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href={`/achados/${r.id}`}>Ver página pública</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </TabsContent>
       </Tabs>
+      {list.isPending ? (
+        <Loading />
+      ) : list.isError ? (
+        <LoadError
+          message={errorMessage(list.error)}
+          onRetry={() => list.refetch()}
+        />
+      ) : list.data.items.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
+            <FolderOpen size="32" className="text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              Ainda não tem registos aqui.
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <ul className="space-y-3">
+            {list.data.items.map((doc) => (
+              <li key={doc.code}>
+                <Link
+                  href={`/cidadao/documentos/${doc.code}`}
+                  className="block"
+                >
+                  <Card className="transition-shadow hover:shadow-md">
+                    <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="font-semibold">
+                          {doc.type?.name ?? "Documento por identificar"}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {doc.code} ·{" "}
+                          {doc.kind === "lost" ? "Perdido" : "Achado"}
+                          {doc.event_date
+                            ? ` em ${formatDatePt(doc.event_date)}`
+                            : ""}{" "}
+                          · {formatZone(doc.municipality, doc.neighbourhood)}
+                        </p>
+                      </div>
+                      <StatusBadge status={doc.status} />
+                    </CardContent>
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Pager
+            page={page}
+            last={list.data.meta.last_page}
+            onChange={setPage}
+          />
+        </>
+      )}
     </div>
   );
 }
