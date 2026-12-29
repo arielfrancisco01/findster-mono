@@ -21,6 +21,7 @@ import {
 import { errorMessage, fieldErrors } from "@/lib/api/client";
 import { useDocumentTypes } from "@/lib/api/public";
 import { searchByNumber } from "@/lib/api/search";
+import { ClaimDialog } from "@/components/recovery/claim-dialog";
 import { setAlertDraft } from "@/lib/alert-draft";
 import { isValidNumber, normalizeNumber } from "@/lib/document-number";
 
@@ -180,11 +181,20 @@ export default function ProcurarPage() {
                     <Link href={`/achados/${result.code}`}>
                       <FoundCard report={result} />
                     </Link>
-                    <p className="text-sm text-muted-foreground">
-                      {result.my_request_code
-                        ? `Já tem um pedido em curso (${result.my_request_code}).`
-                        : "O pedido de recuperação («É este?») ficará disponível em breve."}
-                    </p>
+                    {result.my_request_code ? (
+                      <Button asChild variant="outline">
+                        <Link
+                          href={`/cidadao/pedidos/${result.my_request_code}`}
+                        >
+                          Ver o meu pedido ({result.my_request_code})
+                        </Link>
+                      </Button>
+                    ) : (
+                      <ClaimDialog
+                        foundCode={result.code}
+                        lostCode={search.data.alert_code}
+                      />
+                    )}
                   </div>
                 ))}
               </div>

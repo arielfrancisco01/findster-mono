@@ -22,13 +22,18 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
+import { useUnreadCount } from "@/lib/api/notifications";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "../ui/badge";
 import { Separator } from "../ui/separator";
 
 const NAV = [
   { href: "/cidadao", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/cidadao/procurar", label: "Procurar o meu documento", icon: Search },
+  {
+    href: "/cidadao/procurar",
+    label: "Procurar o meu documento",
+    icon: Search,
+  },
   {
     href: "/cidadao/comunicar-perda",
     label: "Comunicar perda",
@@ -62,6 +67,7 @@ const NAV = [
 export function CitizenSidebar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const unread = useUnreadCount().data ?? 0;
   const [open, setOpen] = useState(false);
 
   const content = (
@@ -93,6 +99,11 @@ export function CitizenSidebar() {
             >
               <item.icon size="16" className="shrink-0" />
               {item.label}
+              {item.href === "/cidadao/notificacoes" && unread > 0 && (
+                <Badge className="ml-auto" aria-label={`${unread} por ler`}>
+                  {unread}
+                </Badge>
+              )}
             </Link>
           );
         })}

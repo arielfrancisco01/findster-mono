@@ -8,24 +8,45 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/lib/auth-context";
+import { errorMessage } from "@/lib/api/client";
+import { saveProfile } from "@/lib/api/notifications";
+import { Switch } from "@/components/ui/switch";
 import { formatDatePt } from "@/lib/format";
 
 export default function PerfilPage() {
-  const { user, updateProfile } = useAuth();
+  const { user, account, setAccount } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [email] = useState(user?.email ?? "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [notify, setNotify] = useState(account?.notify_by_email ?? true);
+  const [error, setError] = useState("");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
+    const digits = phone.replace(/[\s-]+/g, "");
+    setError("");
     setSaved(false);
-    await new Promise((r) => setTimeout(r, 700));
-    updateProfile({ name, phone });
-    setSaving(false);
-    setSaved(true);
+    if (name.trim().length < 3) return setError("Indique o seu nome completo.");
+    if (digits && !/^(\+244|00244)?9\d{8}$/.test(digits))
+      return setError("Telefone inválido. Exemplo: +244 923 000 000.");
+    setSaving(true);
+    try {
+      setAccount(
+        await saveProfile({
+          name: name.trim(),
+          phone: digits || null,
+          notify_by_email: notify,
+        }),
+      );
+      setPhone(digits);
+      setSaved(true);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -54,7 +75,7 @@ export default function PerfilPage() {
               <Label htmlFor="email">Email</Label>
               <Input id="email" value={email} disabled />
               <p className="text-xs text-muted-foreground">
-                O email de acesso não pode ser alterado neste protótipo.
+                O email de acesso não pode ser alterado.
               </p>
             </div>
             <div className="space-y-2">
@@ -66,6 +87,19 @@ export default function PerfilPage() {
                 placeholder="+244 ..."
               />
             </div>
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="notify">Receber avisos também por email</Label>
+              <Switch
+                id="notify"
+                checked={notify}
+                onCheckedChange={setNotify}
+              />
+            </div>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
             <div className="flex items-center gap-4">
               <Button type="submit" disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

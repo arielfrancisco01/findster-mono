@@ -26,7 +26,9 @@ interface AuthContextValue {
   register: (input: auth.RegisterInput) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   logout: () => Promise<void>;
-  updateProfile: (patch: Partial<AppUser>) => void;
+  /** Dados completos da conta, como a API os devolve. */
+  account: User | null;
+  setAccount: (user: User) => void;
   isAdmin: boolean;
   hasRole: (role: UserRole) => boolean;
   can: (permission: Permission) => boolean;
@@ -51,7 +53,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
-  const [patch, setPatch] = useState<Partial<AppUser>>({});
 
   const me = useQuery({
     queryKey: ME,
@@ -60,17 +61,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
   const signOut = useMutation({ mutationFn: auth.logout });
 
-  const user = useMemo(
-    () => (me.data ? { ...toAppUser(me.data), ...patch } : null),
-    [me.data, patch],
-  );
+  const user = useMemo(() => (me.data ? toAppUser(me.data) : null), [me.data]);
 
   const clearSession = useCallback(() => {
     queryClient.removeQueries({
       predicate: (query) => query.queryKey[0] !== ME[0],
     });
     queryClient.setQueryData(ME, null);
-    setPatch({});
   }, [queryClient]);
 
   // Sessão expirada: só redirecciona quem estava autenticado.
@@ -134,13 +131,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.location.assign("/");
   }, [signOut]);
 
-  const updateProfile = useCallback((changes: Partial<AppUser>) => {
-    setPatch((previous) => ({ ...previous, ...changes }));
-  }, []);
+  const setAccount = useCallback(
+    (changed: User) => queryClient.setQueryData(ME, changed),
+    [queryClient],
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      account: me.data ?? null,
       loading: busy,
       status: me.isPending
         ? "loading"
@@ -152,23 +151,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       register,
       requestPasswordReset,
       logout,
-      updateProfile,
+      setAccount,
       isAdmin: user?.role === "administrador" || user?.role === "operador",
       hasRole: (role) => user?.role === role,
       can: (permission) =>
         me.data?.role === "administrador" ||
         Boolean(me.data?.permissions.includes(permission)),
     }),
-    [
-      user,
-      busy,
-      me,
-      login,
-      register,
-      requestPasswordReset,
-      logout,
-      updateProfile,
-    ],
+    [user, busy, me, login, register, requestPasswordReset, logout, setAccount],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

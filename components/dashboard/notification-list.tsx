@@ -1,35 +1,32 @@
-import { cn } from "@/lib/utils";
 import {
   Bell,
-  FileCheck2,
-  GitCompareArrows,
   ClipboardCheck,
   ClipboardX,
+  FileCheck2,
+  GitCompareArrows,
   PackageCheck,
 } from "lucide-react";
-import type { Notification } from "@/lib/types";
+import type { AppNotification } from "@/lib/api/types";
 import { relativeTimePt } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
-const ICONS: Record<
-  Notification["type"],
-  React.ComponentType<{ className?: string }>
-> = {
-  registo_submetido: FileCheck2,
-  documento_publicado: FileCheck2,
-  possivel_correspondencia: GitCompareArrows,
-  novo_pedido: Bell,
-  pedido_aprovado: ClipboardCheck,
-  pedido_rejeitado: ClipboardX,
-  entrega_registada: PackageCheck,
-};
+// O tipo é texto livre da API: escolhe-se o ícone por palavra-chave.
+function iconFor(type: string) {
+  if (/match|correspond/.test(type)) return GitCompareArrows;
+  if (/reject|rejeit|cancel|expir/.test(type)) return ClipboardX;
+  if (/deliver|entreg|conclu/.test(type)) return PackageCheck;
+  if (/approv|aprov|recover|recupera|pedido/.test(type)) return ClipboardCheck;
+  if (/document|achado|perd/.test(type)) return FileCheck2;
+  return Bell;
+}
 
-export function NotificationList({
-  items,
-  className,
-}: {
-  items: Notification[];
+interface Props {
+  items: AppNotification[];
+  onOpen: (item: AppNotification) => void;
   className?: string;
-}) {
+}
+
+export function NotificationList({ items, onOpen, className }: Props) {
   if (items.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-muted-foreground">
@@ -40,22 +37,40 @@ export function NotificationList({
   return (
     <ul className={cn("divide-y divide-border/70", className)}>
       {items.map((n) => {
-        const Icon = ICONS[n.type];
+        const Icon = iconFor(n.type);
         return (
-          <li key={n.id} className={cn("flex gap-4 py-4 space-y-2")}>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
-              <Icon className="h-4 w-4" />
-            </span>
-            <div className="min-w-0 space-y-2">
-              <p className="text-sm font-medium leading-snug">{n.title}</p>
-              <p className="text-sm text-muted-foreground">{n.body}</p>
-              <p className="text-xs text-muted-foreground/70">
-                {relativeTimePt(n.createdAt)}
-              </p>
-            </div>
-            {!n.read && (
-              <span className="ml-auto mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-            )}
+          <li key={n.id}>
+            <button
+              type="button"
+              onClick={() => onOpen(n)}
+              className="flex w-full gap-4 py-4 text-left hover:bg-secondary/50"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 space-y-1">
+                <span
+                  className={cn(
+                    "block text-sm leading-snug",
+                    n.is_read ? "font-normal" : "font-semibold",
+                  )}
+                >
+                  {n.title}
+                </span>
+                <span className="block text-sm text-muted-foreground">
+                  {n.body}
+                </span>
+                <span className="block text-xs text-muted-foreground/70">
+                  {relativeTimePt(n.created_at)}
+                </span>
+              </span>
+              {!n.is_read && (
+                <span
+                  aria-label="Por ler"
+                  className="ml-auto mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary"
+                />
+              )}
+            </button>
           </li>
         );
       })}

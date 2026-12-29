@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Lock,
 } from "lucide-react";
+import { ClaimDialog } from "@/components/recovery/claim-dialog";
 import { apiAsset } from "@/lib/api/asset";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,21 +26,33 @@ import { Fragment } from "react";
 
 export function FoundDetail() {
   const pathname = usePathname();
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState("");
   const { user } = useAuth();
   // Lido depois de montar: no build só existe a página modelo.
-  useEffect(() => setCode(pathname.split('/').filter(Boolean).at(-1) ?? ''), [pathname]);
+  useEffect(
+    () => setCode(pathname.split("/").filter(Boolean).at(-1) ?? ""),
+    [pathname],
+  );
   const detail = usePublicDocument(code);
 
   if (detail.isError) {
-    const missing = detail.error instanceof ApiRequestError && detail.error.status === 404;
+    const missing =
+      detail.error instanceof ApiRequestError && detail.error.status === 404;
     return (
       <div className="mx-auto max-w-4xl px-4 py-16">
         <LoadError
-          message={missing ? 'Este registo não existe ou já não está disponível.' : errorMessage(detail.error)}
+          message={
+            missing
+              ? "Este registo não existe ou já não está disponível."
+              : errorMessage(detail.error)
+          }
           onRetry={() => detail.refetch()}
         />
-        <p className="text-center text-sm"><Link href="/achados" className="text-primary underline">Voltar aos achados</Link></p>
+        <p className="text-center text-sm">
+          <Link href="/achados" className="text-primary underline">
+            Voltar aos achados
+          </Link>
+        </p>
       </div>
     );
   }
@@ -64,7 +77,9 @@ export function FoundDetail() {
               className="object-cover"
             />
           ) : (
-            <p className="flex h-full items-center justify-center text-sm text-muted-foreground">Sem imagem pública</p>
+            <p className="flex h-full items-center justify-center text-sm text-muted-foreground">
+              Sem imagem pública
+            </p>
           )}
           <div className="absolute inset-x-2 bottom-2 flex items-center gap-2 rounded-md bg-black/60 px-2 py-1 text-xs text-white backdrop-blur">
             <ShieldAlert size="16" className="shrink-0" />
@@ -105,7 +120,9 @@ export function FoundDetail() {
                 <div>
                   <p className="font-medium">Data do achado</p>
                   <p className="text-muted-foreground">
-                    {report.event_date ? formatDatePt(report.event_date) : "Não indicada"}
+                    {report.event_date
+                      ? formatDatePt(report.event_date)
+                      : "Não indicada"}
                   </p>
                 </div>
               </div>
@@ -136,11 +153,17 @@ export function FoundDetail() {
                 titularidade acontece num pedido de recuperação privado,
                 analisado por um operador autorizado.
               </p>
-              <Button asChild>
-                <Link href={user ? "/cidadao/procurar" : "/entrar?next=%2Fcidadao%2Fprocurar"}>
-                  {user ? "Procurar pelo número" : "Entrar para procurar pelo número"}
-                </Link>
-              </Button>
+              {user ? (
+                <ClaimDialog foundCode={report.code} />
+              ) : (
+                <Button asChild>
+                  <Link
+                    href={`/entrar?next=${encodeURIComponent(`/achados/${report.code}`)}`}
+                  >
+                    Entrar para pedir a recuperação
+                  </Link>
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>
