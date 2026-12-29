@@ -64,6 +64,11 @@ export default function PedidosPage() {
                     <CardContent className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <p className="font-semibold">{r.found.type.name}</p>
+                        {r.found.masked_name && (
+                          <p className="text-sm">
+                            Titular: {r.found.masked_name}
+                          </p>
+                        )}
                         <p className="text-sm text-muted-foreground">
                           {r.code} · {formatDateTimePt(r.created_at)}
                         </p>

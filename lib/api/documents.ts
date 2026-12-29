@@ -47,9 +47,13 @@ export interface LostAlertInput {
 const path = (code: string) => `/documents/${encodeURIComponent(code)}`;
 type One = { document: MyDocument };
 
-export const myDocuments = (kind: DocumentKind | "all", page: number) =>
+export const myDocuments = (
+  kind: DocumentKind | "all",
+  page: number,
+  perPage = 10,
+) =>
   api<Page<MyDocumentRow>>(
-    `/me/documents?page=${page}${kind === "all" ? "" : `&kind=${kind}`}`,
+    `/me/documents?page=${page}&per_page=${perPage}${kind === "all" ? "" : `&kind=${kind}`}`,
   );
 
 export const getDocument = async (code: string) =>

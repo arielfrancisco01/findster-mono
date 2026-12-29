@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -19,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage } from "@/lib/api/client";
 import { createRecoveryRequest, getQuestions } from "@/lib/api/recovery";
+import { useClaimState } from "@/lib/use-claim-state";
 
 /** «É este?»: perguntas de verificação do servidor e criação do pedido. */
 export function ClaimDialog({
@@ -34,6 +36,7 @@ export function ClaimDialog({
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [message, setMessage] = useState("");
   const [incomplete, setIncomplete] = useState(false);
+  const claim = useClaimState(foundCode);
 
   const questions = useQuery({
     queryKey: ["questions", foundCode],
@@ -65,6 +68,24 @@ export function ClaimDialog({
     });
   };
 
+  if (claim.requestCode) {
+    return (
+      <Button asChild variant="outline" className="w-full sm:w-auto">
+        <Link href={`/cidadao/pedidos/${claim.requestCode}`}>
+          Ver o meu pedido ({claim.requestCode})
+        </Link>
+      </Button>
+    );
+  }
+  if (claim.ownDocument) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Foi você que registou este achado, por isso não pode pedir a sua
+        recuperação.
+      </p>
+    );
+  }
+
   return (
     <Dialog
       open={open}
@@ -74,7 +95,9 @@ export function ClaimDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button className="w-full sm:w-auto">É este? Pedir recuperação</Button>
+        <Button className="w-full sm:w-auto" disabled={claim.loading}>
+          É este? Pedir recuperação
+        </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>

@@ -88,6 +88,9 @@ export default function MeusDocumentosPage() {
                         <p className="font-semibold">
                           {doc.type?.name ?? "Documento por identificar"}
                         </p>
+                        {doc.masked_name && (
+                          <p className="text-sm">Titular: {doc.masked_name}</p>
+                        )}
                         <p className="text-sm text-muted-foreground">
                           {doc.code} ·{" "}
                           {doc.kind === "lost" ? "Perdido" : "Achado"}
