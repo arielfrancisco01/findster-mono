@@ -35,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CameraButton } from "@/components/documents/camera-button";
 import { errorMessage, fieldErrors } from "@/lib/api/client";
 import {
   acceptReading,
@@ -350,6 +351,13 @@ export default function RegistarAchadoPage() {
           )}
           {step === 0 && (
             <div>
+              <input
+                id="achado-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => acceptFile(e.target.files?.[0])}
+              />
               {preview ? (
                 <div className="space-y-4">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-secondary">
@@ -365,6 +373,11 @@ export default function RegistarAchadoPage() {
                   <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4 py-2">
                     <p className="truncate text-sm font-medium">{file?.name}</p>
                     <div className="flex gap-2">
+                      <CameraButton
+                        size="sm"
+                        label="Câmara"
+                        onPhoto={acceptFile}
+                      />
                       <Button
                         variant="outline"
                         size="sm"
@@ -387,39 +400,35 @@ export default function RegistarAchadoPage() {
                   </div>
                 </div>
               ) : (
-                <label
-                  htmlFor="achado-file"
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOver(true);
-                  }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={onDrop}
-                  className={cn(
-                    "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors space-y-4",
-                    dragOver
-                      ? "border-primary bg-primary-soft/50"
-                      : "border-border hover:border-primary/50 hover:bg-secondary/50",
-                  )}
-                >
-                  <UploadCloud size="40" className="text-primary" />
-                  <div className="space-y-2">
-                    <p className="font-medium">Seleccionar fotografia</p>
-                    <p className="text-sm text-muted-foreground">
-                      ou arraste e largue o ficheiro aqui
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      JPG, PNG ou WebP
-                    </p>
-                    <input
-                      id="achado-file"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      className="hidden"
-                      onChange={(e) => acceptFile(e.target.files?.[0])}
-                    />
-                  </div>
-                </label>
+                <div className="space-y-4">
+                  <label
+                    htmlFor="achado-file"
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOver(true);
+                    }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={onDrop}
+                    className={cn(
+                      "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors space-y-4",
+                      dragOver
+                        ? "border-primary bg-primary-soft/50"
+                        : "border-border hover:border-primary/50 hover:bg-secondary/50",
+                    )}
+                  >
+                    <UploadCloud size="40" className="text-primary" />
+                    <div className="space-y-2">
+                      <p className="font-medium">Seleccionar fotografia</p>
+                      <p className="text-sm text-muted-foreground">
+                        ou arraste e largue o ficheiro aqui
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        JPG, PNG ou WebP
+                      </p>
+                    </div>
+                  </label>
+                  <CameraButton className="w-full" onPhoto={acceptFile} />
+                </div>
               )}
             </div>
           )}

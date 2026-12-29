@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ImageOff, ShieldAlert } from "lucide-react";
 import { StatusBadge } from "@/components/documents/status-badge";
+import { apiAsset } from "@/lib/api/asset";
 import { Card, CardContent } from "@/components/ui/card";
 import type { PublicDocument } from "@/lib/api/types";
 import { formatDatePt, formatZone } from "@/lib/format";
@@ -16,7 +17,7 @@ export function FoundCard({ report }: { report: FoundCardData }) {
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
         {report.public_image_url ? (
           <Image
-            src={report.public_image_url}
+            src={apiAsset(report.public_image_url)}
             alt="Imagem protegida do documento"
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

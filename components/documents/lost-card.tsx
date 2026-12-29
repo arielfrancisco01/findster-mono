@@ -13,6 +13,7 @@ export function LostCard({ report, detailed = false }: { report: PublicListing; 
           <h3 className="font-semibold leading-tight">{report.type.name}</h3>
         </div>
         <div className="text-sm text-muted-foreground">
+          {report.masked_name && <p>Titular: {report.masked_name}</p>}
           <p>Zona aproximada: {formatZone(report.municipality, report.neighbourhood)}</p>
           {detailed && report.landmark && <p>Referência: {report.landmark}</p>}
           {report.event_date && <p>Perdido em {formatDatePt(report.event_date)}</p>}

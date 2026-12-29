@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Lock,
 } from "lucide-react";
+import { apiAsset } from "@/lib/api/asset";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -56,7 +57,7 @@ export function FoundDetail() {
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-secondary">
           {report.public_image_url ? (
             <Image
-              src={report.public_image_url}
+              src={apiAsset(report.public_image_url)}
               alt="Imagem protegida do documento"
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
