@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Loader2,
-  CheckCircle2,
-  KeyRound,
-  Laptop,
-  AlertCircle,
-} from "lucide-react";
+import { Loader2, CheckCircle2, KeyRound, AlertCircle } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -18,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { changePassword as updatePassword } from "@/lib/api/auth";
 import { errorMessage } from "@/lib/api/client";
 
@@ -70,9 +63,7 @@ export default function SegurancaPage() {
     <div className="space-y-6">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Segurança da conta</h1>
-        <p className="text-muted-foreground">
-          Proteja o acesso à sua conta e reveja as sessões activas.
-        </p>
+        <p className="text-muted-foreground">Proteja o acesso à sua conta.</p>
       </div>
       <Card>
         <CardHeader>
@@ -130,31 +121,6 @@ export default function SegurancaPage() {
               Actualizar palavra-passe
             </Button>
           </form>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Laptop size="16" className="text-primary" /> Sessões activas
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm">
-          <div className="flex items-center justify-between gap-4 py-1">
-            <div>
-              <p className="font-medium">Este dispositivo</p>
-              <p className="text-xs text-muted-foreground">
-                Luanda, Angola · sessão actual
-              </p>
-            </div>
-            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs text-emerald-700">
-              Activa
-            </span>
-          </div>
-          <Separator />
-          <p className="text-xs text-muted-foreground">
-            As palavras-passe são guardadas protegidas e o tráfego é cifrado
-            (HTTPS) na implementação real.
-          </p>
         </CardContent>
       </Card>
     </div>
