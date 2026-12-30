@@ -45,7 +45,11 @@ import {
   updateDocument,
   uploadPhoto,
 } from "@/lib/api/documents";
-import { useDocumentTypes, useMunicipalities } from "@/lib/api/public";
+import {
+  useDocumentTypes,
+  useMunicipalities,
+  useTypeRequired,
+} from "@/lib/api/public";
 import type { DocumentStatus, OcrProcess } from "@/lib/api/types";
 import { isValidNumber, normalizeNumber } from "@/lib/document-number";
 import { formatDatePt } from "@/lib/format";
@@ -103,7 +107,17 @@ export default function RegistarAchadoPage() {
   const [done, setDone] = useState<DocumentStatus | null>(null);
 
   const type = types.data?.find((t) => String(t.id) === typeId);
-  const reviewing = manual || reading !== null;
+  const required = useTypeRequired();
+  // Tipos que a leitura encontrou na fotografia.
+  const recognised = reading?.candidates.map((c) => c.id) ?? [];
+  const blocked = required && reading !== null && recognised.length === 0;
+  const allowedTypes = types.data?.filter(
+    (t) => !required || recognised.includes(t.id),
+  );
+  const typeAllowed = Boolean(
+    type && (!required || recognised.includes(type.id)),
+  );
+  const reviewing = (manual && !required) || reading !== null;
 
   const setPhoto = (next: File | null) => {
     if (preview) URL.revokeObjectURL(preview);
@@ -198,21 +212,27 @@ export default function RegistarAchadoPage() {
         const process = await readDocument(code);
         setReading(process);
         setManual(false);
+        const found = process.candidates.map((c) => c.id);
         const suggested = process.suggested_type;
-        if (!type && suggested) setTypeId(String(suggested.id));
+        if (required) {
+          // O tipo tem de ser um dos reconhecidos; com um só, fica escolhido.
+          if (!type || !found.includes(type.id))
+            setTypeId(found.length === 1 ? String(found[0]) : "nao_sei");
+        } else if (!type && suggested) setTypeId(String(suggested.id));
         const value = (key: "nome" | "numero") =>
           process.suggestions.find((s) => s.key === key)?.value ?? "";
         setName(value("nome"));
         setNumber(value("numero"));
       } catch (err) {
-        // Sem leitura automática, o registo continua à mão.
-        setManual(true);
+        // Sem a regra do tipo, o registo pode continuar à mão.
+        if (!required) setManual(true);
         throw err;
       }
     });
 
   const saveFields = () => {
-    if (!type) return setError("Escolha o tipo de documento.");
+    if (!type || !typeAllowed)
+      return setError("Escolha o tipo de documento reconhecido.");
     if (name.trim().length < 3)
       return setError("Indique o nome completo que está no documento.");
     if (!isValidNumber(number, type.number_format)) {
@@ -532,15 +552,43 @@ export default function RegistarAchadoPage() {
                     <Button onClick={read} disabled={!consent || Boolean(busy)}>
                       <ScanText size="16" /> Ler o documento
                     </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setManual(true)}
-                      disabled={Boolean(busy)}
-                    >
-                      Preencher à mão
-                    </Button>
+                    {!required && (
+                      <Button
+                        variant="outline"
+                        onClick={() => setManual(true)}
+                        disabled={Boolean(busy)}
+                      >
+                        Preencher à mão
+                      </Button>
+                    )}
                   </div>
                 </>
+              ) : blocked ? (
+                <div className="space-y-4">
+                  <Alert variant="destructive">
+                    <AlertCircle size="16" />
+                    <AlertDescription>
+                      Não reconhecemos o tipo de documento nesta fotografia, por
+                      isso o registo não pode continuar. Fotografe o documento
+                      de frente, com boa luz e sem reflexos.
+                      {reading?.error ? ` ${reading.error}` : ""}
+                    </AlertDescription>
+                  </Alert>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      onClick={() => {
+                        setPhoto(null);
+                        setError("");
+                        setStep(0);
+                      }}
+                    >
+                      Tirar outra fotografia
+                    </Button>
+                    <Button variant="outline" onClick={() => setReading(null)}>
+                      Ler novamente
+                    </Button>
+                  </div>
+                </div>
               ) : (
                 <>
                   {reading &&
@@ -563,14 +611,14 @@ export default function RegistarAchadoPage() {
                   <div className="space-y-2">
                     <Label htmlFor="review-type">Tipo de documento</Label>
                     <Select
-                      value={type ? typeId : ""}
+                      value={typeAllowed ? typeId : ""}
                       onValueChange={setTypeId}
                     >
                       <SelectTrigger id="review-type" className="w-full">
                         <SelectValue placeholder="Escolha o tipo" />
                       </SelectTrigger>
                       <SelectContent>
-                        {types.data?.map((t) => (
+                        {allowedTypes?.map((t) => (
                           <SelectItem key={t.id} value={String(t.id)}>
                             {t.name}
                           </SelectItem>
@@ -705,7 +753,7 @@ export default function RegistarAchadoPage() {
             >
               <ArrowLeft size="16" /> Anterior
             </Button>
-            {(step !== 2 || reviewing) && (
+            {(step !== 2 || (reviewing && !blocked)) && (
               <Button onClick={next} disabled={Boolean(busy)}>
                 {step === 3 ? (
                   "Registar"
