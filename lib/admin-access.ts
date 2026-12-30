@@ -3,7 +3,6 @@ import type { Permission } from "./api/types";
 /** Área do painel → permissão exigida. "admin" = só o administrador. */
 const RULES: Record<string, Permission | "admin"> = {
   "/admin/documentos": "analisar_documentos",
-  "/admin/ocr": "analisar_documentos",
   "/admin/pedidos": "validar_pedidos",
   "/admin/entregas": "confirmar_entregas",
   "/admin/instituicoes": "gerir_pontos_recolha",

@@ -6,7 +6,6 @@ import { Fragment, useState } from "react";
 import {
   LayoutDashboard,
   FolderOpen,
-  ScanText,
   ClipboardList,
   Users,
   Building2,
@@ -17,23 +16,25 @@ import {
   LogOut,
   Menu,
   X,
+  Bell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { canOpen } from "@/lib/admin-access";
+import { useUnreadCount } from "@/lib/api/notifications";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "../ui/separator";
 import { Badge } from "../ui/badge";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/notificacoes", label: "Notificações", icon: Bell },
   {
     href: "/admin/documentos",
     label: "Gestão de documentos",
     icon: FolderOpen,
   },
-  { href: "/admin/ocr", label: "Revisão de OCR", icon: ScanText },
   {
     href: "/admin/pedidos",
     label: "Pedidos de recuperação",
@@ -57,6 +58,7 @@ const NAV = [
 export function AdminSidebar() {
   const pathname = usePathname();
   const { user, logout, hasRole, can } = useAuth();
+  const unread = useUnreadCount().data ?? 0;
   const [open, setOpen] = useState(false);
 
   const content = (
@@ -90,6 +92,14 @@ export function AdminSidebar() {
             >
               <item.icon size="16" className="shrink-0" />
               {item.label}
+              {item.href === "/admin/notificacoes" && unread > 0 && (
+                <span
+                  aria-label={`${unread} por ler`}
+                  className="ml-auto rounded-full bg-primary px-2 text-xs text-primary-foreground"
+                >
+                  {unread}
+                </span>
+              )}
             </Link>
           );
         })}

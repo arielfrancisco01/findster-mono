@@ -1,9 +1,18 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { LoadError, Loading, Pager } from "@/components/documents/list-state";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -12,81 +21,126 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { auditLog } from "@/lib/data";
+import { ACTIONS } from "@/lib/activity-labels";
+import { errorMessage } from "@/lib/api/client";
+import { activityLogs } from "@/lib/api/manage";
 import { formatDateTimePt } from "@/lib/format";
 
 export default function AdminAuditoriaPage() {
+  const [action, setAction] = useState("todas");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [page, setPage] = useState(1);
+  const filters = {
+    action: action === "todas" ? undefined : action,
+    from: from || undefined,
+    to: to || undefined,
+    page,
+  };
+  const list = useQuery({
+    queryKey: ["admin", "activity", filters],
+    queryFn: () => activityLogs(filters),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+  });
+  const change = (set: (v: string) => void) => (v: string) => {
+    set(v);
+    setPage(1);
+  };
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Histórico de actividades
         </h1>
-        <p className="max-w-2xl text-muted-foreground">
-          Registo de auditoria das operações administrativas: operador
-          responsável, data e hora, acção, registo afectado e alteração
-          efectuada.
-        </p>
+        <p className="text-muted-foreground">Quem fez o quê, e quando.</p>
       </div>
       <Card>
-        <CardContent>
-          <div className="relative">
-            <Search
-              size="16"
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
-            />
+        <CardContent className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-1">
+            <Label htmlFor="action">Acção</Label>
+            <Select value={action} onValueChange={change(setAction)}>
+              <SelectTrigger id="action">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas</SelectItem>
+                {Object.entries(ACTIONS).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="from">De</Label>
             <Input
-              placeholder="Pesquisar no histórico (demonstração)"
-              className="pl-10"
-              disabled
+              id="from"
+              type="date"
+              value={from}
+              onChange={(e) => change(setFrom)(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="to">Até</Label>
+            <Input
+              id="to"
+              type="date"
+              value={to}
+              onChange={(e) => change(setTo)(e.target.value)}
             />
           </div>
         </CardContent>
       </Card>
-      <Card>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Operador</TableHead>
-                <TableHead>Acção</TableHead>
-                <TableHead>Registo</TableHead>
-                <TableHead className="hidden md:table-cell">
-                  Alteração
-                </TableHead>
-                <TableHead className="hidden lg:table-cell">
-                  Data e hora
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {auditLog.map((l) => (
-                <TableRow key={l.id}>
-                  <TableCell className="text-sm font-medium">
-                    {l.operator}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{l.action}</Badge>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs">
-                    {l.target}
-                  </TableCell>
-                  <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
-                    {l.detail}
-                  </TableCell>
-                  <TableCell className="hidden text-sm text-muted-foreground lg:table-cell">
-                    {formatDateTimePt(l.at)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-      <p className="text-xs text-muted-foreground">
-        O acesso a dados sensíveis depende das permissões atribuídas e cada
-        consulta é registada aqui na implementação real.
-      </p>
+      {list.isPending ? (
+        <Loading />
+      ) : list.isError ? (
+        <LoadError
+          message={errorMessage(list.error)}
+          onRetry={() => list.refetch()}
+        />
+      ) : (
+        <>
+          <Card>
+            <CardContent className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Utilizador</TableHead>
+                    <TableHead>Acção</TableHead>
+                    <TableHead>Registo</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {list.data.items.map((log) => (
+                    <TableRow key={log.id}>
+                      <TableCell className="whitespace-nowrap">
+                        {formatDateTimePt(log.created_at)}
+                      </TableCell>
+                      <TableCell>{log.user?.name ?? "Sistema"}</TableCell>
+                      <TableCell>{ACTIONS[log.action] ?? log.action}</TableCell>
+                      <TableCell>{log.subject?.code ?? "—"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              {list.data.items.length === 0 && (
+                <p className="py-6 text-center text-muted-foreground">
+                  Sem actividades neste filtro.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+          <Pager
+            page={page}
+            last={list.data.meta.last_page}
+            onChange={setPage}
+          />
+        </>
+      )}
     </div>
   );
 }

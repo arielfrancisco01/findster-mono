@@ -23,6 +23,7 @@ interface Props {
   children?: React.ReactNode;
   ready?: boolean;
   onConfirm: () => Promise<unknown>;
+  onOpen?: () => void;
 }
 
 /** Confirmação de uma acção da equipa, com o erro da API junto do botão. */
@@ -34,6 +35,7 @@ export function ActionDialog({
   children,
   ready = true,
   onConfirm,
+  onOpen,
 }: Props) {
   const [open, setOpen] = useState(false);
   const run = useMutation({
@@ -46,6 +48,7 @@ export function ActionDialog({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
+        if (next) onOpen?.();
         run.reset();
       }}
     >

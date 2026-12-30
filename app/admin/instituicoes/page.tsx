@@ -1,225 +1,232 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, MapPin, Clock, Phone, Building2 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, Clock, MapPin, Phone, Plus } from "lucide-react";
+import { ActionDialog } from "@/components/admin/action-dialog";
+import { LoadError, Loading } from "@/components/documents/list-state";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { pickupPoints, MUNICIPALITIES } from "@/lib/data";
-import type { PickupPoint, Municipality } from "@/lib/types";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { errorMessage } from "@/lib/api/client";
+import {
+  adminPoints,
+  createPoint,
+  deletePoint,
+  updatePoint,
+} from "@/lib/api/manage";
+import { useMunicipalities } from "@/lib/api/public";
+import type { CollectionPoint } from "@/lib/api/types";
+
+const EMPTY = {
+  name: "",
+  address: "",
+  municipality: "",
+  opening_hours: "",
+  phone: "",
+};
+
+function PointForm({
+  point,
+  onSaved,
+}: {
+  point?: CollectionPoint;
+  onSaved: () => Promise<unknown>;
+}) {
+  const municipalities = useMunicipalities();
+  const [form, setForm] = useState(EMPTY);
+  const set = (key: keyof typeof EMPTY, value: string) =>
+    setForm((f) => ({ ...f, [key]: value }));
+  // A API devolve o nome do município; para gravar é preciso o id.
+  const load = () =>
+    setForm(
+      point
+        ? {
+            name: point.name,
+            address: point.address,
+            municipality: String(
+              municipalities.data?.find((m) => m.name === point.municipality)
+                ?.id ?? "",
+            ),
+            opening_hours: point.opening_hours ?? "",
+            phone: point.phone ?? "",
+          }
+        : EMPTY,
+    );
+  const input = () => ({
+    name: form.name.trim(),
+    address: form.address.trim(),
+    municipality_id: form.municipality ? Number(form.municipality) : null,
+    opening_hours: form.opening_hours.trim() || null,
+    phone: form.phone.trim() || null,
+  });
+  const fields = [
+    ["name", "Nome"],
+    ["address", "Endereço"],
+    ["opening_hours", "Horário"],
+    ["phone", "Telefone"],
+  ] as const;
+
+  return (
+    <ActionDialog
+      onOpen={load}
+      label={point ? "Editar" : "Novo ponto"}
+      variant={point ? "outline" : "default"}
+      title={point ? "Editar ponto de recolha" : "Novo ponto de recolha"}
+      description="Local onde o titular levanta o documento."
+      ready={Boolean(form.name.trim() && form.address.trim())}
+      onConfirm={async () => {
+        await (point ? updatePoint(point.id, input()) : createPoint(input()));
+        await onSaved();
+      }}
+    >
+      <div className="space-y-3">
+        {fields.map(([key, label]) => (
+          <div key={key} className="space-y-1">
+            <Label htmlFor={`point-${key}`}>{label}</Label>
+            <Input
+              id={`point-${key}`}
+              value={form[key]}
+              onChange={(e) => set(key, e.target.value)}
+            />
+          </div>
+        ))}
+        <div className="space-y-1">
+          <Label htmlFor="point-municipality">Município</Label>
+          <Select
+            value={form.municipality}
+            onValueChange={(v) => set("municipality", v)}
+          >
+            <SelectTrigger id="point-municipality">
+              <SelectValue placeholder="Escolha" />
+            </SelectTrigger>
+            <SelectContent>
+              {municipalities.data?.map((m) => (
+                <SelectItem key={m.id} value={String(m.id)}>
+                  {m.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </ActionDialog>
+  );
+}
 
 export default function AdminInstituicoesPage() {
-  const [points, setPoints] = useState<PickupPoint[]>(
-    pickupPoints.map((p) => ({ ...p })),
-  );
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    institutionType: "Ponto de recolha municipal",
-    municipality: "" as Municipality | "",
-    neighbourhood: "",
-    address: "",
-    contact: "",
-    hours: "",
+  const queryClient = useQueryClient();
+  const list = useQuery({
+    queryKey: ["admin", "points"],
+    queryFn: adminPoints,
+    staleTime: 0,
   });
-
-  const add = () => {
-    if (!form.name.trim() || !form.municipality) return;
-    setPoints((ps) => [
-      ...ps,
-      {
-        id: "PP-" + (ps.length + 4),
-        name: form.name,
-        institutionType: form.institutionType,
-        municipality: form.municipality as Municipality,
-        neighbourhood: form.neighbourhood,
-        address: form.address,
-        contact: form.contact,
-        hours: form.hours || "Seg–Sex, 08h–17h",
-        active: true,
-      },
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin", "points"] }),
+      queryClient.invalidateQueries({
+        queryKey: ["meta", "collection-points"],
+      }),
     ]);
-    setForm({
-      name: "",
-      institutionType: "Ponto de recolha municipal",
-      municipality: "",
-      neighbourhood: "",
-      address: "",
-      contact: "",
-      hours: "",
-    });
-    setOpen(false);
-  };
-
-  const toggle = (id: string) =>
-    setPoints((ps) =>
-      ps.map((p) => (p.id === id ? { ...p, active: !p.active } : p)),
-    );
+  const toggle = useMutation({
+    mutationFn: (p: CollectionPoint) =>
+      updatePoint(p.id, { is_active: !p.is_active }),
+    onSuccess: refresh,
+  });
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-2xl font-bold md:text-3xl">
             Instituições e pontos de recolha
           </h1>
-          <p className="max-w-2xl text-muted-foreground">
-            A devolução dos documentos ocorre nestes pontos. A participação da
-            Polícia Nacional é configurável e não é apresentada como parceria
-            formal já estabelecida.
+          <p className="text-muted-foreground">
+            Só os pontos activos podem ser escolhidos ao aprovar um pedido.
           </p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus size="16" /> Novo ponto de recolha
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle>Adicionar ponto de recolha</DialogTitle>
-              <DialogDescription>
-                Preencha os dados da instituição ou do ponto de recolha.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="p-name">Nome</Label>
-                <Input
-                  id="p-name"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="p-type">Tipo de instituição</Label>
-                <Input
-                  id="p-type"
-                  value={form.institutionType}
-                  onChange={(e) =>
-                    setForm({ ...form, institutionType: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="p-mun">Município</Label>
-                <select
-                  id="p-mun"
-                  value={form.municipality}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      municipality: e.target.value as Municipality,
-                    })
-                  }
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                >
-                  <option value="">Seleccione...</option>
-                  {MUNICIPALITIES.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="p-bairro">Bairro</Label>
-                <Input
-                  id="p-bairro"
-                  value={form.neighbourhood}
-                  onChange={(e) =>
-                    setForm({ ...form, neighbourhood: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="p-end">Endereço</Label>
-                <Input
-                  id="p-end"
-                  value={form.address}
-                  onChange={(e) =>
-                    setForm({ ...form, address: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="p-tel">Contacto</Label>
-                <Input
-                  id="p-tel"
-                  value={form.contact}
-                  onChange={(e) =>
-                    setForm({ ...form, contact: e.target.value })
-                  }
-                  placeholder="+244 ..."
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="p-horas">Horário</Label>
-                <Input
-                  id="p-horas"
-                  value={form.hours}
-                  onChange={(e) => setForm({ ...form, hours: e.target.value })}
-                  placeholder="Seg–Sex, 08h–17h"
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={add}>Adicionar</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <PointForm onSaved={refresh} />
       </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {points.map((p) => (
-          <Card key={p.id}>
-            <CardContent>
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-2">
-                  <h3 className="font-semibold leading-snug">{p.name}</h3>
-                  <p className="1 flex items-center gap-2 text-xs text-muted-foreground">
-                    <Building2 size="16" /> {p.institutionType}
-                  </p>
+      {toggle.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(toggle.error)}
+        </p>
+      )}
+      {list.isPending ? (
+        <Loading />
+      ) : list.isError ? (
+        <LoadError
+          message={errorMessage(list.error)}
+          onRetry={() => list.refetch()}
+        />
+      ) : list.data.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+          <Building2 size="40" className="text-muted-foreground" />
+          <p className="font-medium">Ainda não há pontos de recolha.</p>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {list.data.map((p) => (
+            <Card key={p.id}>
+              <CardContent className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="font-semibold">{p.name}</h2>
+                  <Badge variant={p.is_active ? "default" : "secondary"}>
+                    {p.is_active ? "Activo" : "Inactivo"}
+                  </Badge>
                 </div>
-                <Badge variant={p.active ? "default" : "secondary"}>
-                  {p.active ? "A funcionar" : "Inactivo"}
-                </Badge>
-              </div>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <p className="flex items-start gap-2">
-                  <MapPin size="16" className="mt-1 shrink-0 text-primary" />{" "}
-                  {p.address}, {p.neighbourhood}, {p.municipality}
-                </p>
-                <p className="flex items-center gap-2">
-                  <Phone size="16" className="mt-1 shrink-0 text-primary" />{" "}
-                  {p.contact}
-                </p>
-                <p className="flex items-center gap-2">
-                  <Clock size="16" className="mt-1 shrink-0 text-primary" />{" "}
-                  {p.hours}
-                </p>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => toggle(p.id)}>
-                {p.active ? "Marcar como inactivo" : "Activar"}
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                <div className="space-y-1 text-sm text-muted-foreground">
+                  <p className="flex items-center gap-2">
+                    <MapPin size="16" />{" "}
+                    {[p.address, p.municipality].filter(Boolean).join(", ")}
+                  </p>
+                  {p.opening_hours && (
+                    <p className="flex items-center gap-2">
+                      <Clock size="16" /> {p.opening_hours}
+                    </p>
+                  )}
+                  {p.phone && (
+                    <p className="flex items-center gap-2">
+                      <Phone size="16" /> {p.phone}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <PointForm point={p} onSaved={refresh} />
+                  <ActionDialog
+                    label="Eliminar"
+                    variant="destructive"
+                    title={`Eliminar ${p.name}?`}
+                    description="Um ponto já usado em pedidos não pode ser eliminado, apenas desactivado."
+                    onConfirm={async () => {
+                      await deletePoint(p.id);
+                      await refresh();
+                    }}
+                  />
+                  <label className="ml-auto flex items-center gap-2 text-sm">
+                    Activo
+                    <Switch
+                      aria-label={`Activo: ${p.name}`}
+                      checked={p.is_active}
+                      disabled={toggle.isPending}
+                      onCheckedChange={() => toggle.mutate(p)}
+                    />
+                  </label>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
