@@ -64,12 +64,3 @@ export const useCollectionPoints = () =>
       (await api<{ collection_points: CollectionPoint[] }>('/meta/collection-points')).collection_points,
     ...reference,
   });
-
-/** Se a API exige o tipo reconhecido na fotografia. Na dúvida, exige. */
-export const useTypeRequired = () =>
-  useQuery({
-    queryKey: ['meta', 'type-rule'],
-    queryFn: async () =>
-      (await api<{ require_recognised_type?: boolean }>('/meta/document-types')).require_recognised_type ?? false,
-    staleTime: 60 * 1000,
-  }).data ?? true;
