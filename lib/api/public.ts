@@ -64,3 +64,12 @@ export const useCollectionPoints = () =>
       (await api<{ collection_points: CollectionPoint[] }>('/meta/collection-points')).collection_points,
     ...reference,
   });
+
+/** Se um achado sem tipo reconhecido tem de ser validado pela equipa. Na dúvida, avisa. */
+export const useReviewRule = () =>
+  useQuery({
+    queryKey: ['meta', 'review-rule'],
+    queryFn: async () =>
+      (await api<{ review_unrecognised_type?: boolean }>('/meta/document-types')).review_unrecognised_type ?? false,
+    staleTime: 60 * 1000,
+  }).data ?? true;

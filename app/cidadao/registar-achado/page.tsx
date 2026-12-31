@@ -45,7 +45,11 @@ import {
   updateDocument,
   uploadPhoto,
 } from "@/lib/api/documents";
-import { useDocumentTypes, useMunicipalities } from "@/lib/api/public";
+import {
+  useDocumentTypes,
+  useMunicipalities,
+  useReviewRule,
+} from "@/lib/api/public";
 import type { DocumentStatus, OcrProcess } from "@/lib/api/types";
 import { isValidNumber, normalizeNumber } from "@/lib/document-number";
 import { formatDatePt } from "@/lib/format";
@@ -104,6 +108,12 @@ export default function RegistarAchadoPage() {
 
   const type = types.data?.find((t) => String(t.id) === typeId);
   const reviewing = manual || reading !== null;
+  const reviewRule = useReviewRule();
+  // O tipo escolhido foi encontrado pela leitura nesta fotografia?
+  const recognised = Boolean(
+    type && reading?.candidates.some((c) => c.id === type.id),
+  );
+  const needsReview = reviewRule && !recognised;
 
   const setPhoto = (next: File | null) => {
     if (preview) URL.revokeObjectURL(preview);
@@ -540,9 +550,40 @@ export default function RegistarAchadoPage() {
                       Preencher à mão
                     </Button>
                   </div>
+                  {reviewRule && (
+                    <p className="text-sm text-muted-foreground">
+                      Se preencher à mão, o registo não é publicado de imediato:
+                      um administrador tem de o validar primeiro.
+                    </p>
+                  )}
                 </>
               ) : (
                 <>
+                  {needsReview && (
+                    <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+                      <AlertCircle size="16" />
+                      <AlertDescription>
+                        <p>
+                          {reading
+                            ? "A leitura não reconheceu o tipo de documento nesta fotografia."
+                            : "Está a preencher sem leitura automática."}{" "}
+                          Pode continuar, mas o registo só será publicado depois
+                          de um administrador o validar.
+                        </p>
+                        <Button
+                          variant="link"
+                          className="h-auto p-0"
+                          onClick={() => {
+                            setPhoto(null);
+                            setError("");
+                            setStep(0);
+                          }}
+                        >
+                          Tirar outra fotografia
+                        </Button>
+                      </AlertDescription>
+                    </Alert>
+                  )}
                   {reading &&
                     (TYPE_MESSAGES[reading.type_status] ||
                       reading.warnings.length > 0 ||
@@ -669,6 +710,15 @@ export default function RegistarAchadoPage() {
                 fotografia original fica privada. Se não for possível tapar os
                 dados na imagem, a equipa revê o registo antes de o publicar.
               </div>
+              {needsReview && (
+                <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+                  <AlertCircle size="16" />
+                  <AlertDescription>
+                    Este registo vai ficar em verificação até um administrador o
+                    validar.
+                  </AlertDescription>
+                </Alert>
+              )}
               <div className="flex items-start gap-2">
                 <Checkbox
                   id="truthful"

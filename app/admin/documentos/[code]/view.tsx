@@ -55,6 +55,7 @@ export function DocumentReview() {
     review,
     recovery_requests,
     has_public_image,
+    type_recognised,
   } = detail.data;
 
   const updated = (next: AdminDocumentDetail) => {
@@ -89,6 +90,18 @@ export function DocumentReview() {
           {doc.kind === "lost" ? "Perda comunicada" : "Achado registado"}
         </p>
       </div>
+
+      {doc.kind === "found" &&
+        doc.status === "em_verificacao" &&
+        type_recognised === false && (
+          <p
+            role="alert"
+            className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            O OCR não reconheceu o tipo de documento nesta fotografia. Confirme
+            que é mesmo um documento, do tipo indicado, antes de aprovar.
+          </p>
+        )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

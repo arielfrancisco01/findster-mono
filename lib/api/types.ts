@@ -268,6 +268,8 @@ export interface AdminDocumentRow {
   created_at: string;
 }
 export interface AdminDocumentDetail {
+  /** false: o OCR não confirmou o tipo na fotografia. */
+  type_recognised?: boolean | null;
   document: MyDocument; // com os dados reais
   owner: { name: string; email: string; phone: string | null };
   has_public_image: boolean;
