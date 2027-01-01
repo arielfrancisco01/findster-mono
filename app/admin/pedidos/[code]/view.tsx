@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/forms/field-error";
+import { textError } from "@/lib/validation";
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -234,7 +236,7 @@ export function RequestReview() {
                 label="Aprovar"
                 title="Aprovar o pedido"
                 description="O requerente é avisado e tem um prazo para levantar o documento."
-                ready={Boolean(pointId)}
+                ready={Boolean(pointId) && !textError(note, { optional: true })}
                 onConfirm={async () =>
                   updated(
                     await approveRequest(
@@ -268,13 +270,16 @@ export function RequestReview() {
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Nota para o requerente (opcional)"
                 />
+                <FieldError
+                  message={textError(note, { optional: true, min: 2 })}
+                />
               </ActionDialog>
               <ActionDialog
                 label="Pedir informação"
                 variant="outline"
                 title="Pedir informação ao requerente"
                 description="Não escreva dados do documento na pergunta."
-                ready={Boolean(question.trim())}
+                ready={!textError(question, { min: 3 })}
                 onConfirm={async () => {
                   updated(await requestInfo(request.code, question.trim()));
                   setQuestion("");
@@ -285,6 +290,9 @@ export function RequestReview() {
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
                 />
+                <FieldError
+                  message={textError(question, { optional: true, min: 3 })}
+                />
               </ActionDialog>
             </>
           )}
@@ -294,7 +302,9 @@ export function RequestReview() {
               variant="destructive"
               title="Rejeitar o pedido"
               description="O motivo é mostrado ao requerente."
-              ready={reason.trim().length >= 5}
+              ready={
+                reason.trim().length >= 5 && !textError(reason, { min: 3 })
+              }
               onConfirm={async () =>
                 updated(await rejectRequest(request.code, reason.trim()))
               }
@@ -304,6 +314,9 @@ export function RequestReview() {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Motivo da rejeição"
+              />
+              <FieldError
+                message={textError(reason, { optional: true, min: 3 })}
               />
             </ActionDialog>
           )}

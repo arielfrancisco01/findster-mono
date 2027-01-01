@@ -1,5 +1,6 @@
 "use client";
 
+import { passwordError } from "@/lib/validation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
@@ -34,6 +35,8 @@ export default function RedefinirPassePage() {
     e.preventDefault();
     if (!link) return;
     setError("");
+    const invalid = passwordError(password);
+    if (invalid) return setError(invalid);
     if (password !== confirm)
       return setError("As palavras-passe não coincidem.");
     setSaving(true);

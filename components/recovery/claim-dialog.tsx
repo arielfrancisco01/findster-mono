@@ -1,5 +1,6 @@
 "use client";
 
+import { textError } from "@/lib/validation";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,6 +37,7 @@ export function ClaimDialog({
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [message, setMessage] = useState("");
   const [incomplete, setIncomplete] = useState(false);
+  const [problem, setProblem] = useState("");
   const claim = useClaimState(foundCode);
 
   const questions = useQuery({
@@ -56,6 +58,11 @@ export function ClaimDialog({
     e.preventDefault();
     const list = questions.data?.questions ?? [];
     if (list.some((q) => !answers[q.id]?.trim())) return setIncomplete(true);
+    const invalid =
+      list.map((q) => textError(answers[q.id], { min: 1 })).find(Boolean) ||
+      textError(message, { optional: true });
+    setProblem(invalid);
+    if (invalid) return;
     setIncomplete(false);
     create.mutate({
       found_code: foundCode,
@@ -116,13 +123,13 @@ export function ClaimDialog({
           />
         ) : (
           <form onSubmit={submit} className="space-y-4" noValidate>
-            {(create.isError || incomplete) && (
+            {(create.isError || incomplete || problem) && (
               <Alert variant="destructive">
                 <AlertCircle size="16" />
                 <AlertDescription>
                   {incomplete
                     ? "Responda a todas as perguntas."
-                    : errorMessage(create.error)}
+                    : problem || errorMessage(create.error)}
                 </AlertDescription>
               </Alert>
             )}

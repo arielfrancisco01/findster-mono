@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  MIN_EVENT_DATE,
+  eventDateError,
+  nameError,
+  textError,
+  todayLuanda,
+} from "@/lib/validation";
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -223,8 +230,7 @@ export default function RegistarAchadoPage() {
 
   const saveFields = () => {
     if (!type) return setError("Escolha o tipo de documento.");
-    if (name.trim().length < 3)
-      return setError("Indique o nome completo que está no documento.");
+    if (nameError(name)) return setError(nameError(name));
     if (!isValidNumber(number, type.number_format)) {
       const { hint, example } = type.number_format;
       return setError(example ? `${hint} Exemplo: ${example}` : hint);
@@ -261,9 +267,14 @@ export default function RegistarAchadoPage() {
       return sendPhoto();
     }
     if (step === 1) {
-      if (!foundDate) return setError("Indique a data do achado.");
+      const dateProblem = eventDateError(foundDate);
+      if (dateProblem) return setError(dateProblem);
       if (!municipality) return setError("Seleccione o município.");
-      if (!neighbourhood.trim()) return setError("Indique o bairro.");
+      const textProblem =
+        textError(neighbourhood) ||
+        textError(landmark, { optional: true }) ||
+        textError(description, { min: 3, optional: true });
+      if (textProblem) return setError(textProblem);
       return saveDetails();
     }
     if (step === 2) return saveFields();
@@ -465,6 +476,8 @@ export default function RegistarAchadoPage() {
                 <Input
                   id="foundDate"
                   type="date"
+                  min={MIN_EVENT_DATE}
+                  max={todayLuanda()}
                   value={foundDate}
                   onChange={(e) => setFoundDate(e.target.value)}
                 />
@@ -707,8 +720,10 @@ export default function RegistarAchadoPage() {
               </dl>
               <div className="rounded-lg border border-border p-4 text-muted-foreground">
                 O número nunca é publicado, o nome aparece mascarado e a
-                fotografia original fica privada. Se não for possível tapar os
-                dados na imagem, a equipa revê o registo antes de o publicar.
+                fotografia original fica privada.
+                {reviewRule
+                  ? " Se não for possível tapar os dados na imagem, a equipa revê o registo antes de o publicar."
+                  : " Se não for possível tapar os dados na imagem, o registo é publicado sem fotografia."}
               </div>
               {needsReview && (
                 <Alert className="border-amber-200 bg-amber-50 text-amber-900">

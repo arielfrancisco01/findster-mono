@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/forms/field-error";
+import { phoneError, textError } from "@/lib/validation";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Clock, MapPin, Phone, Plus } from "lucide-react";
@@ -69,6 +71,11 @@ function PointForm({
     opening_hours: form.opening_hours.trim() || null,
     phone: form.phone.trim() || null,
   });
+  const problem =
+    textError(form.name, { min: 3 }) ||
+    textError(form.address, { min: 3 }) ||
+    textError(form.opening_hours, { optional: true }) ||
+    phoneError(form.phone, { landline: true });
   const fields = [
     ["name", "Nome"],
     ["address", "Endereço"],
@@ -83,13 +90,14 @@ function PointForm({
       variant={point ? "outline" : "default"}
       title={point ? "Editar ponto de recolha" : "Novo ponto de recolha"}
       description="Local onde o titular levanta o documento."
-      ready={Boolean(form.name.trim() && form.address.trim())}
+      ready={!problem}
       onConfirm={async () => {
         await (point ? updatePoint(point.id, input()) : createPoint(input()));
         await onSaved();
       }}
     >
       <div className="space-y-3">
+        <FieldError message={form.name || form.address ? problem : ""} />
         {fields.map(([key, label]) => (
           <div key={key} className="space-y-1">
             <Label htmlFor={`point-${key}`}>{label}</Label>

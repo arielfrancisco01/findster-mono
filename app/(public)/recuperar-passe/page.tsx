@@ -1,5 +1,6 @@
 "use client";
 
+import { emailError } from "@/lib/validation";
 import Link from "next/link";
 import { useState } from "react";
 import { Loader2, AlertCircle, CheckCircle2, Mail } from "lucide-react";
@@ -27,7 +28,8 @@ export default function RecuperarPassePage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!email.includes("@")) return setError("Introduza um email válido.");
+    const invalid = emailError(email);
+    if (invalid) return setError(invalid);
     try {
       await requestPasswordReset(email);
       setSent(true);

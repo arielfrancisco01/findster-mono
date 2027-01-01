@@ -1,5 +1,6 @@
 "use client";
 
+import { todayLuanda } from "@/lib/validation";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { LoadError, Loading, Pager } from "@/components/documents/list-state";
@@ -78,6 +79,7 @@ export default function AdminAuditoriaPage() {
             <Label htmlFor="from">De</Label>
             <Input
               id="from"
+              max={todayLuanda()}
               type="date"
               value={from}
               onChange={(e) => change(setFrom)(e.target.value)}
@@ -87,6 +89,8 @@ export default function AdminAuditoriaPage() {
             <Label htmlFor="to">Até</Label>
             <Input
               id="to"
+              min={from || undefined}
+              max={todayLuanda()}
               type="date"
               value={to}
               onChange={(e) => change(setTo)(e.target.value)}

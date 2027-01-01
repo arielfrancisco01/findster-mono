@@ -1,5 +1,6 @@
 "use client";
 
+import { nameError, phoneError } from "@/lib/validation";
 import { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,9 +29,8 @@ export default function PerfilPage() {
     const digits = phone.replace(/[\s-]+/g, "");
     setError("");
     setSaved(false);
-    if (name.trim().length < 3) return setError("Indique o seu nome completo.");
-    if (digits && !/^(\+244|00244)?9\d{8}$/.test(digits))
-      return setError("Telefone inválido. Exemplo: +244 923 000 000.");
+    const invalid = nameError(name) || phoneError(phone);
+    if (invalid) return setError(invalid);
     setSaving(true);
     try {
       setAccount(

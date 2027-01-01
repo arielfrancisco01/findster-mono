@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/forms/field-error";
+import { textError } from "@/lib/validation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -151,7 +153,7 @@ export function RequestDetail() {
           className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (reply.trim()) respond.mutate();
+            if (reply.trim() && !textError(reply)) respond.mutate();
           }}
         >
           <Textarea
@@ -161,7 +163,11 @@ export function RequestDetail() {
             onChange={(e) => setReply(e.target.value)}
             placeholder="Escreva a sua resposta"
           />
-          <Button type="submit" disabled={!reply.trim() || respond.isPending}>
+          <FieldError message={textError(reply, { optional: true })} />
+          <Button
+            type="submit"
+            disabled={Boolean(textError(reply)) || respond.isPending}
+          >
             {respond.isPending && (
               <Loader2 size="16" className="animate-spin" />
             )}

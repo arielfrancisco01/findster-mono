@@ -1,5 +1,16 @@
 "use client";
 
+import { isValidNumber, normalizeNumber } from "@/lib/document-number";
+import { useDocumentTypes } from "@/lib/api/public";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { FieldError } from "@/components/forms/field-error";
+import { nameError, textError } from "@/lib/validation";
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,6 +45,8 @@ export function DocumentReview() {
   const [reason, setReason] = useState("");
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
+  const [typeId, setTypeId] = useState("");
+  const types = useDocumentTypes();
   const detail = useQuery({
     queryKey: ["admin", "document", code],
     queryFn: () => adminDocument(code),
@@ -70,6 +83,19 @@ export function DocumentReview() {
     "publicado",
     "com_correspondencia",
   ].includes(doc.status);
+  const newType = types.data?.find(
+    (t) => String(t.id) === typeId && t.id !== doc.type?.id,
+  );
+  // O número (novo ou actual) tem de ser válido para o tipo escolhido.
+  const format = (newType ?? types.data?.find((t) => t.id === doc.type?.id))
+    ?.number_format;
+  const candidate =
+    number.trim() ||
+    (newType ? (doc.fields.find((f) => f.key === "numero")?.value ?? "") : "");
+  const numberProblem =
+    candidate && format && !isValidNumber(candidate, format)
+      ? `${format.hint}${format.example ? ` Exemplo: ${format.example}` : ""}`
+      : "";
   const current = (key: string) =>
     doc.fields.find((f) => f.key === key)?.value ?? "";
 
@@ -205,7 +231,9 @@ export function DocumentReview() {
                 variant="destructive"
                 title="Rejeitar este achado"
                 description="O motivo é mostrado a quem registou."
-                ready={reason.trim().length >= 5}
+                ready={
+                  reason.trim().length >= 5 && !textError(reason, { min: 3 })
+                }
                 onConfirm={async () =>
                   updated(await rejectDocument(doc.code, reason.trim()))
                 }
@@ -216,6 +244,9 @@ export function DocumentReview() {
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Motivo da rejeição"
                 />
+                <FieldError
+                  message={textError(reason, { optional: true, min: 3 })}
+                />
               </ActionDialog>
             </>
           )}
@@ -223,22 +254,45 @@ export function DocumentReview() {
             <ActionDialog
               label="Corrigir dados"
               variant="outline"
-              title="Corrigir nome e número"
-              description="A alteração recalcula as correspondências. Deixe em branco o que não muda."
-              ready={Boolean(name.trim() || number.trim())}
+              title="Corrigir tipo, nome e número"
+              description="A alteração recalcula as validações e as correspondências. Deixe em branco o que não muda."
+              onOpen={() => setTypeId(String(doc.type?.id ?? ""))}
+              ready={
+                Boolean(newType || name.trim() || number.trim()) &&
+                !(name.trim() && nameError(name)) &&
+                !numberProblem
+              }
               onConfirm={async () => {
                 updated(
-                  await correctDocument(doc.code, {
-                    nome: name.trim() || undefined,
-                    numero:
-                      number.replace(/[\s-]+/g, "").toUpperCase() || undefined,
-                  }),
+                  await correctDocument(
+                    doc.code,
+                    {
+                      nome: name.trim() || undefined,
+                      numero: normalizeNumber(number) || undefined,
+                    },
+                    newType?.id,
+                  ),
                 );
                 setName("");
                 setNumber("");
               }}
             >
               <div className="space-y-2">
+                <Label htmlFor="fix-type">Tipo de documento</Label>
+                <Select value={typeId} onValueChange={setTypeId}>
+                  <SelectTrigger id="fix-type">
+                    <SelectValue placeholder="Escolha o tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {types.data?.map((t) => (
+                      <SelectItem key={t.id} value={String(t.id)}>
+                        {t.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldError message={name.trim() ? nameError(name) : ""} />
+                <FieldError message={numberProblem} />
                 <Label htmlFor="fix-name">Nome completo</Label>
                 <Input
                   id="fix-name"

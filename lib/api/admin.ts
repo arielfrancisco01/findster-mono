@@ -35,10 +35,14 @@ export const adminDocument = (code: string) =>
 export const correctDocument = (
   code: string,
   fields: { nome?: string; numero?: string },
+  document_type_id?: number,
 ) =>
   api<AdminDocumentDetail>(`/admin/documents/${id(code)}/data`, {
     method: "PATCH",
-    body: { fields },
+    body: {
+      document_type_id,
+      fields: Object.values(fields).some(Boolean) ? fields : undefined,
+    },
   });
 export const approveDocument = (code: string) =>
   api<AdminDocumentDetail>(`/admin/documents/${id(code)}/approve`, {

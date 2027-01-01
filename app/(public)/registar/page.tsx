@@ -1,5 +1,6 @@
 "use client";
 
+import { emailError, nameError, passwordError } from "@/lib/validation";
 import Link from "next/link";
 import { useState } from "react";
 import { MapPin, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
@@ -32,18 +33,11 @@ export default function RegistarPage() {
     e.preventDefault();
     setError("");
     setSuccess(false);
-    if (form.name.trim().length < 3)
-      return setError("Introduza o seu nome completo.");
-    if (!form.email.includes("@"))
-      return setError("Introduza um email válido.");
-    if (
-      form.password.length < 8 ||
-      !/\p{L}/u.test(form.password) ||
-      !/\d/.test(form.password)
-    )
-      return setError(
-        "A palavra-passe deve ter pelo menos 8 caracteres, com letras e números.",
-      );
+    const invalid =
+      nameError(form.name) ||
+      emailError(form.email) ||
+      passwordError(form.password);
+    if (invalid) return setError(invalid);
     if (form.password !== form.confirm)
       return setError("As palavras-passe não coincidem.");
     if (!accepted)

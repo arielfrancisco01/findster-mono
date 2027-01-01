@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/forms/field-error";
+import { textError } from "@/lib/validation";
 import { useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -62,7 +64,7 @@ export function DeliveryCard({ delivery }: { delivery: Delivery }) {
             label="Registar entrega"
             title={`Entregar ${delivery.code}`}
             description="O documento passa a devolvido. Não é possível anular."
-            ready={verified}
+            ready={verified && !textError(note, { optional: true })}
             onConfirm={async () => {
               await completeDelivery(delivery.code, note.trim() || undefined);
               await queryClient.invalidateQueries({ queryKey: ["admin"] });
@@ -84,6 +86,7 @@ export function DeliveryCard({ delivery }: { delivery: Delivery }) {
               onChange={(e) => setNote(e.target.value)}
               placeholder="Nota (opcional)"
             />
+            <FieldError message={textError(note, { optional: true, min: 2 })} />
           </ActionDialog>
         )}
       </CardContent>

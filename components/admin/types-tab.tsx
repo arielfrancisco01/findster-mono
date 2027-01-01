@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "@/components/forms/field-error";
+import { textError } from "@/lib/validation";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ActionDialog } from "@/components/admin/action-dialog";
@@ -56,7 +58,7 @@ function Question({
         title="Editar pergunta"
         description="A pergunta é mostrada a quem pede a recuperação."
         onOpen={() => setText(question.question)}
-        ready={text.trim().length >= 5}
+        ready={!textError(text, { min: 5 })}
         onConfirm={async () => {
           await updateQuestion(question.id, { question: text.trim() });
           await onSaved();
@@ -67,6 +69,7 @@ function Question({
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
+        <FieldError message={textError(text, { min: 5, optional: true })} />
       </ActionDialog>
       <ActionDialog
         label="Eliminar"
@@ -116,6 +119,10 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
     },
   });
   const failure = toggle.error ?? add.error;
+  const typeProblem =
+    textError(form.name, { min: 3 }) ||
+    textError(form.example, { optional: true }) ||
+    textError(form.hint, { min: 3, optional: true });
   const fields = [
     ["name", "Nome"],
     ["pattern", "Padrão do número (expressão regular)"],
@@ -149,7 +156,7 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
                 hint: type.number_format.hint,
               })
             }
-            ready={Boolean(form.name.trim() && form.pattern.trim())}
+            ready={Boolean(form.pattern.trim()) && !typeProblem}
             onConfirm={async () => {
               await updateType(type.id, {
                 name: form.name.trim(),
@@ -163,6 +170,7 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
             }}
           >
             <div className="space-y-3">
+              <FieldError message={form.name ? typeProblem : ""} />
               {fields.map(([key, label]) => (
                 <div key={key} className="space-y-1">
                   <Label htmlFor={`type-${key}`}>{label}</Label>
@@ -208,7 +216,7 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
           className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (text.trim().length >= 5) add.mutate();
+            if (!textError(text, { min: 5 })) add.mutate();
           }}
         >
           <Input
@@ -220,7 +228,7 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
           <Button
             type="submit"
             variant="outline"
-            disabled={text.trim().length < 5 || add.isPending}
+            disabled={Boolean(textError(text, { min: 5 })) || add.isPending}
           >
             Adicionar
           </Button>

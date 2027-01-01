@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  MIN_EVENT_DATE,
+  eventDateError,
+  nameError,
+  textError,
+  todayLuanda,
+} from "@/lib/validation";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -104,13 +111,22 @@ export default function ComunicarPerdaPage() {
   const validateStep = (): string => {
     if (step === 0) {
       if (!type) return "Seleccione o tipo de documento.";
-      if (form.name.trim().length < 3)
-        return "Indique o nome completo que está no documento.";
+      if (nameError(form.name)) return nameError(form.name);
       if (!isValidNumber(form.number, type.number_format)) {
         const { hint, example } = type.number_format;
         return example ? `${hint} Exemplo: ${example}` : hint;
       }
     }
+    // Os campos opcionais, quando preenchidos, têm de fazer sentido.
+    if (step === 1) {
+      return (
+        eventDateError(form.lostDate, { optional: true }) ||
+        textError(form.neighbourhood, { optional: true }) ||
+        textError(form.landmark, { optional: true })
+      );
+    }
+    if (step === 2 && textError(form.description, { min: 3, optional: true }))
+      return textError(form.description, { min: 3, optional: true });
     if (step === 2 && !form.truthful)
       return "Confirme que os dados fornecidos são verdadeiros.";
     return "";
@@ -146,7 +162,15 @@ export default function ComunicarPerdaPage() {
       const fields = Object.keys(fieldErrors(err));
       // Volta ao passo onde está o campo recusado.
       if (
-        fields.some((k) => ["document_type_id", "number", "name"].includes(k))
+        fields.some((k) =>
+          [
+            "document_type_id",
+            "number",
+            "name",
+            "fields.numero",
+            "fields.nome",
+          ].includes(k),
+        )
       )
         setStep(0);
       else if (fields.length) setStep(1);
@@ -323,6 +347,8 @@ export default function ComunicarPerdaPage() {
                 <Input
                   id="lostDate"
                   type="date"
+                  min={MIN_EVENT_DATE}
+                  max={todayLuanda()}
                   value={form.lostDate}
                   onChange={(e) => set("lostDate", e.target.value)}
                 />
