@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -47,7 +48,7 @@ export function PublicHeader() {
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4">
         <Link href="/">
-          <span className="text-lg font-bold tracking-tight">Findster</span>
+          <Logo />
         </Link>
         <div className="w-full flex items-center justify-end md:justify-between">
           <nav className="hidden items-center md:flex">

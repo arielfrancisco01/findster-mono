@@ -1,4 +1,4 @@
-export const metadata = { title: "Política de privacidade — Findster" };
+export const metadata = { title: "Política de privacidade — KIAME" };
 
 const SECTIONS = [
   {

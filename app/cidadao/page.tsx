@@ -85,7 +85,7 @@ export default function CitizenDashboard() {
           Olá, {user?.name.split(" ")[0]}
         </h1>
         <p className="text-muted-foreground">
-          Aqui está o resumo da sua actividade no Findster.
+          Aqui está o resumo da sua actividade no KIAME.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

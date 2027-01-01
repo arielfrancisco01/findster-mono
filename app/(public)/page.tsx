@@ -1,12 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Search,
-  FilePlus2,
   MapPin,
   ClipboardList,
   ScanSearch,
@@ -34,7 +31,6 @@ import { errorMessage } from "@/lib/api/client";
 import { useCollectionPoints, usePublicList } from "@/lib/api/public";
 import {
   faqs,
-  HERO_IMAGE,
 } from "@/lib/data";
 
 const STEPS = [
@@ -46,7 +42,7 @@ const STEPS = [
   {
     icon: ScanSearch,
     title: "Localiza",
-    text: "O sistema cruza registos por categoria, datas, zona e campos extraídos por OCR.",
+    text: "O sistema compara o número do documento entre os registos de perdidos e achados.",
   },
   {
     icon: HandHeart,
@@ -79,64 +75,35 @@ const TRUST = [
 ];
 
 export default function HomePage() {
-  const [query, setQuery] = useState("");
   const router = useRouter();
   const found = usePublicList("found", { perPage: 3 });
   const lost = usePublicList("lost", { perPage: 3 });
   const points = useCollectionPoints();
 
-  const submitSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push(`/pesquisa?q=${encodeURIComponent(query)}`);
-  };
-
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <Image
-            src={HERO_IMAGE}
-            alt="Baía de Luanda"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover grayscale"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background to-background/40" />
-        </div>
-        <div className="relative mx-auto max-w-6xl px-4 py-16 md:py-24">
-          <div className="max-w-2xl animate-fade-up space-y-8">
-            <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight md:text-5xl">
-              Perdeste um documento? Podemos ajudar-te a encontrá-lo.
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Encontra documentos perdidos, comunica um achado e ajuda a
-              devolver documentos aos seus legítimos proprietários.
-            </p>
-            <form
-              onSubmit={submitSearch}
-              className="flex flex-col gap-4 sm:flex-row"
-            >
-              <div className="relative flex-1">
-                <Search
-                  size="16"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Ex.: Bilhete de Identidade na Maianga"
-                  className="h-12 pl-10"
-                />
-              </div>
-              <Button asChild size="lg">
-                <Link href="/cidadao/comunicar-perda">
-                  <FilePlus2 size="16" /> Comunicar ocorrência
-                </Link>
-              </Button>
-            </form>
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <div className="max-w-2xl space-y-8">
+          <div className="space-y-4">
+            <h1 className="text-balance text-2xl font-bold md:text-4xl">Perdeu um documento?</h1>
+            <p className="text-muted-foreground">Procure entre os documentos perdidos e achados publicados em Luanda.</p>
           </div>
+          <div className="relative">
+            <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              readOnly
+              aria-label="Pesquisar documentos"
+              placeholder="Tipo de documento ou zona"
+              className="h-12 cursor-text pl-10"
+              onClick={() => router.push("/pesquisa")}
+              onKeyDown={(e) => e.key === "Enter" && router.push("/pesquisa")}
+            />
+          </div>
+          <p className="text-sm">
+            Encontrou um?{" "}
+            <Link href="/cidadao/registar-achado" className="font-bold text-primary underline">Registar achado</Link>
+          </p>
         </div>
       </section>
 
@@ -259,7 +226,7 @@ export default function HomePage() {
               Segurança e confiança
             </h2>
             <p className="mx-auto max-w-xl text-center text-muted-foreground">
-              A protecção dos dados é um requisito central do Findster, não um
+              A protecção dos dados é um requisito central do KIAME, não um
               extra.
             </p>
           </div>

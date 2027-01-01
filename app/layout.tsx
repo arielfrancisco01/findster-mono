@@ -1,13 +1,13 @@
 import "@/app/globals.css";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Atkinson_Hyperlegible } from "next/font/google";
 import { Providers } from "./providers";
 
-const inter = Inter({ subsets: ["latin"] });
+const font = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"] });
 
 export const metadata: Metadata = {
   title: {
-    default: "Findster — Quem perde encontra. Quem encontra devolve.",
+    default: "KIAME — Localização de Documentos Perdidos e Achados em Luanda",
     template: "%s",
   },
   description:
@@ -21,7 +21,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt">
-      <body className={inter.className}>
+      <body className={font.className}>
         <Providers>{children}</Providers>
       </body>
     </html>

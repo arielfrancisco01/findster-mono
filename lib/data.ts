@@ -52,8 +52,8 @@ export const CITY_IMAGE =
 
 export const faqs = [
   {
-    q: 'Como funciona o Findster?',
-    a: 'O Findster centraliza registos de documentos perdidos e encontrados em Luanda. O sistema procura correspondências entre registos e facilita a recuperação através de pontos de recolha autorizados, com validação de titularidade.',
+    q: 'Como funciona o KIAME?',
+    a: 'O KIAME centraliza registos de documentos perdidos e encontrados em Luanda. O sistema procura correspondências entre registos e facilita a recuperação através de pontos de recolha autorizados, com validação de titularidade.',
   },
   {
     q: 'As minhas imagens de documento ficam visíveis publicamente?',
@@ -73,7 +73,7 @@ export const faqs = [
   },
   {
     q: 'A entrega do documento tem custo?',
-    a: 'Não. O Findster não realiza cobranças pela devolução de documentos. A entrega é feita em pontos de recolha autorizados.',
+    a: 'Não. O KIAME não realiza cobranças pela devolução de documentos. A entrega é feita em pontos de recolha autorizados.',
   },
   {
     q: 'A Polícia Nacional está envolvida?',

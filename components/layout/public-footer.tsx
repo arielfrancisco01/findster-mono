@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 
 const NAV_GROUPS = [
   {
@@ -36,21 +36,11 @@ export function PublicFooter() {
         <div className="grid gap-8 md:grid-cols-4">
           <div className="space-y-2">
             <Link href="/">
-              <span className="text-lg font-bold">Findster</span>
+              <Logo />
             </Link>
             <p className="text-sm text-muted-foreground">
               Quem perde encontra. Quem encontra devolve.
             </p>
-            <div className="flex gap-2">
-              {[Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
-                <span
-                  key={i}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-card border border-border text-muted-foreground"
-                >
-                  <Icon size="16" />
-                </span>
-              ))}
-            </div>
           </div>
           {NAV_GROUPS.map((group) => (
             <div key={group.title} className="space-y-2">
@@ -72,11 +62,7 @@ export function PublicFooter() {
         </div>
         <div className="border-t border-border/70 pt-8 space-y-2">
           <p className="text-xs text-muted-foreground">
-            Contactos: geral@findster.ao · +244 923 000 000 · Luanda, Angola
-          </p>
-          <p className="text-xs text-muted-foreground">
-            © 2026 Findster. Protótipo demonstrativo — âmbito inicial: província
-            de Luanda. Sem parcerias institucionais formalmente confirmadas.
+            © 2026 KIAME. Âmbito inicial: província de Luanda.
           </p>
         </div>
       </div>

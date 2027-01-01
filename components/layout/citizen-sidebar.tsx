@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
 import {
@@ -76,7 +77,7 @@ export function CitizenSidebar() {
         href="/"
         className="h-16 flex items-center gap-2 border-b border-border/70"
       >
-        <span className="text-lg font-bold">Findster</span>
+        <Logo />
         <Badge variant="secondary">Cidadão</Badge>
       </Link>
       <nav className="flex-1 space-y-2 overflow-y-auto">
@@ -142,7 +143,7 @@ export function CitizenSidebar() {
           href="/"
           className="h-16 flex items-center gap-2 border-b border-border/70"
         >
-          <span className="text-lg font-bold">Findster</span>
+          <Logo />
           <Badge variant="secondary">Cidadão</Badge>
         </Link>
         <Button

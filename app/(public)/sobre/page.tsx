@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CITY_IMAGE } from "@/lib/data";
 
-export const metadata = { title: "Sobre nós — Findster" };
+export const metadata = { title: "Sobre nós — KIAME" };
 
 const VALUES = [
   {
@@ -33,7 +33,7 @@ export default function SobrePage() {
             Quem perde encontra. Quem encontra devolve.
           </h1>
           <p className="max-w-2xl leading-relaxed text-muted-foreground">
-            O Findster é uma plataforma digital para facilitar a localização,
+            O KIAME é uma plataforma digital para facilitar a localização,
             identificação e recuperação de documentos pessoais perdidos ou
             encontrados na província de Luanda. Centralizamos os registos,
             reduzimos a divulgação descontrolada de dados pessoais e facilitamos
@@ -57,7 +57,7 @@ export default function SobrePage() {
             </h2>
             <p className="leading-relaxed text-muted-foreground">
               Facilitar a recuperação de documentos sem expor os dados pessoais
-              dos respectivos titulares. O Findster não é um classificado
+              dos respectivos titulares. O KIAME não é um classificado
               público de fotografias de documentos: é um sistema seguro de
               localização e recuperação, com verificação de titularidade e
               entrega autorizada.

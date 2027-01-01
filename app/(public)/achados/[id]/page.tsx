@@ -1,6 +1,6 @@
 import { FoundDetail } from './view';
 
-export const metadata = { title: 'Achado — Findster' };
+export const metadata = { title: 'Achado — KIAME' };
 
 // Exportação estática: uma página modelo; o código é lido no navegador (ver public/.htaccess).
 export function generateStaticParams() {

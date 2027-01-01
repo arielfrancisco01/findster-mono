@@ -87,6 +87,7 @@ export default function PesquisaPage() {
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
               <Input
+                autoFocus
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Ex.: BI Maianga, passaporte Talatona..."

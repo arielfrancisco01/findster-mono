@@ -1,9 +1,9 @@
-export const metadata = { title: "Termos e condições — Findster" };
+export const metadata = { title: "Termos e condições — KIAME" };
 
 const SECTIONS = [
   {
     title: "1. Objecto",
-    text: "O Findster é uma plataforma de intermediação para localização e recuperação de documentos perdidos e encontrados na província de Luanda. O serviço é demonstrativo neste protótipo.",
+    text: "O KIAME é uma plataforma de intermediação para localização e recuperação de documentos perdidos e encontrados na província de Luanda. O serviço é demonstrativo neste protótipo.",
   },
   {
     title: "2. Contas de utilizador",

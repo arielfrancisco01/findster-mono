@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { faqs } from "@/lib/data";
 import { Card, CardContent } from "@/components/ui/card";
 
-export const metadata = { title: "Perguntas frequentes — Findster" };
+export const metadata = { title: "Perguntas frequentes — KIAME" };
 
 export default function FaqPage() {
   return (

@@ -36,7 +36,7 @@ export default function EntrarPage() {
           <MapPin size="24" />
         </span>
         <div className="flex flex-col items-center text-center space-y-2">
-          <h1 className="text-2xl font-bold">Entrar no Findster</h1>
+          <h1 className="text-2xl font-bold">Entrar no KIAME</h1>
           <p className="text-sm text-muted-foreground">
             Aceda à sua área para comunicar perdas e acompanhar pedidos.
           </p>
