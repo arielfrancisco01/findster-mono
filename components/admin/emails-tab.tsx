@@ -80,7 +80,7 @@ export function EmailsTab() {
           Enviar email de teste
         </Button>
         {test.isSuccess && (
-          <span role="status" className="text-sm text-emerald-700">
+          <span role="status" className="text-sm text-success">
             Email de teste enviado.
           </span>
         )}

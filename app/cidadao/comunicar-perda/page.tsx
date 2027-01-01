@@ -183,7 +183,7 @@ export default function ComunicarPerdaPage() {
     return (
       <Card className="mx-auto max-w-lg text-center">
         <CardContent className="flex flex-col items-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-success/10 text-success">
             <CheckCircle2 size="28" />
           </span>
           <div className="space-y-2">
@@ -231,7 +231,7 @@ export default function ComunicarPerdaPage() {
             <span
               className={cn(
                 "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                i < step && "bg-emerald-100 text-emerald-700",
+                i < step && "bg-success/10 text-success",
                 i === step && "bg-primary text-primary-foreground",
                 i > step && "bg-secondary text-muted-foreground",
               )}

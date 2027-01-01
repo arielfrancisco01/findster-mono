@@ -106,7 +106,7 @@ export default function PerfilPage() {
                 Guardar alterações
               </Button>
               {saved && (
-                <span className="flex items-center gap-1.5 text-sm text-emerald-600">
+                <span className="flex items-center gap-1.5 text-sm text-success">
                   <CheckCircle2 className="h-4 w-4" /> Alterações guardadas
                 </span>
               )}

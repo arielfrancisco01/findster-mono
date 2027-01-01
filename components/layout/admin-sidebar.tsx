@@ -29,31 +29,31 @@ import { Separator } from "../ui/separator";
 import { Badge } from "../ui/badge";
 
 const NAV = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/notificacoes", label: "Notificações", icon: Bell },
-  {
+  { group: "", href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { group: "", href: "/admin/notificacoes", label: "Notificações", icon: Bell },
+  { group: "Operação",
     href: "/admin/documentos",
     label: "Gestão de documentos",
     icon: FolderOpen,
   },
-  {
+  { group: "Operação",
     href: "/admin/pedidos",
     label: "Pedidos de recuperação",
     icon: ClipboardList,
   },
-  { href: "/admin/utilizadores", label: "Gestão de utilizadores", icon: Users },
-  {
+  { group: "Operação", href: "/admin/entregas", label: "Gestão de entregas", icon: PackageCheck },
+  { group: "Gestão", href: "/admin/utilizadores", label: "Gestão de utilizadores", icon: Users },
+  { group: "Gestão",
     href: "/admin/instituicoes",
     label: "Instituições e pontos de recolha",
     icon: Building2,
   },
-  { href: "/admin/entregas", label: "Gestão de entregas", icon: PackageCheck },
-  {
+  { group: "Gestão",
     href: "/admin/auditoria",
     label: "Histórico de actividades",
     icon: History,
   },
-  { href: "/admin/configuracoes", label: "Configurações", icon: Settings },
+  { group: "Gestão", href: "/admin/configuracoes", label: "Configurações", icon: Settings },
 ];
 
 export function AdminSidebar() {
@@ -74,14 +74,17 @@ export function AdminSidebar() {
       <nav className="flex-1 space-y-2 overflow-y-auto">
         {NAV.filter((item) =>
           canOpen(item.href, hasRole("administrador"), can),
-        ).map((item) => {
+        ).map((item, i, list) => {
           const active =
             item.href === "/admin"
               ? pathname === "/admin"
               : pathname.startsWith(item.href);
           return (
+            <Fragment key={item.href}>
+            {item.group && item.group !== list[i - 1]?.group && (
+              <p className="px-4 pt-2 text-xs font-bold text-muted-foreground">{item.group}</p>
+            )}
             <Link
-              key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
               className={cn(
@@ -102,6 +105,7 @@ export function AdminSidebar() {
                 </span>
               )}
             </Link>
+            </Fragment>
           );
         })}
       </nav>

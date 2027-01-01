@@ -79,7 +79,7 @@ export default function SegurancaPage() {
           <form onSubmit={changePassword} className="space-y-4">
             {message && (
               <p
-                className={`text-sm ${message.type === "ok" ? "text-emerald-600" : "text-red-600"}`}
+                className={`text-sm ${message.type === "ok" ? "text-success" : "text-destructive"}`}
               >
                 {message.type === "ok" ? (
                   <CheckCircle2 size="16" className="mr-1.5 inline" />

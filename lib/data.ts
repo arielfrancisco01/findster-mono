@@ -12,15 +12,15 @@ export const STATUS_META: Record<DocumentStatus, { label: string; className: str
   },
   em_verificacao: {
     label: 'Em verificação',
-    className: 'bg-blue-50 text-blue-700 border-blue-200',
+    className: 'bg-primary-soft text-primary border-primary/40',
   },
   publicado: {
     label: 'Publicado',
-    className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    className: 'bg-success/10 text-success border-success/40',
   },
   rejeitado: {
     label: 'Rejeitado',
-    className: 'bg-red-50 text-red-700 border-red-200',
+    className: 'bg-destructive/10 text-destructive border-destructive/40',
   },
   com_correspondencia: {
     label: 'Com correspondência',
@@ -32,15 +32,15 @@ export const STATUS_META: Record<DocumentStatus, { label: string; className: str
   },
   em_recuperacao: {
     label: 'Em recuperação',
-    className: 'bg-amber-50 text-amber-700 border-amber-200',
+    className: 'bg-warning/15 text-foreground border-warning/40',
   },
   devolvido: {
     label: 'Devolvido',
-    className: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    className: 'bg-success/10 text-success border-success/40',
   },
   encerrado: {
     label: 'Encerrado',
-    className: 'bg-stone-100 text-stone-500 border-stone-200',
+    className: 'bg-muted text-muted-foreground border-border',
   },
 };
 

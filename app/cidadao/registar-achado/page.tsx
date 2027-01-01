@@ -287,7 +287,7 @@ export default function RegistarAchadoPage() {
     return (
       <Card className="mx-auto max-w-lg text-center">
         <CardContent className="flex flex-col items-center p-8">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-success/10 text-success">
             <ShieldCheck className="h-7 w-7" />
           </span>
           <h1 className="mt-4 text-xl font-bold">
@@ -332,7 +332,7 @@ export default function RegistarAchadoPage() {
             <span
               className={cn(
                 "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                i < step && "bg-emerald-100 text-emerald-700",
+                i < step && "bg-success/10 text-success",
                 i === step && "bg-primary text-primary-foreground",
                 i > step && "bg-secondary text-muted-foreground",
               )}
@@ -573,7 +573,7 @@ export default function RegistarAchadoPage() {
               ) : (
                 <>
                   {needsReview && (
-                    <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+                    <Alert className="border-warning/40 bg-warning/15 text-foreground">
                       <AlertCircle size="16" />
                       <AlertDescription>
                         <p>
@@ -601,7 +601,7 @@ export default function RegistarAchadoPage() {
                     (TYPE_MESSAGES[reading.type_status] ||
                       reading.warnings.length > 0 ||
                       reading.error) && (
-                      <Alert className="border-blue-200 bg-blue-50 text-blue-800">
+                      <Alert className="border-primary/40 bg-primary-soft text-primary">
                         <ScanText size="16" />
                         <AlertDescription>
                           {[
@@ -726,7 +726,7 @@ export default function RegistarAchadoPage() {
                   : " Se não for possível tapar os dados na imagem, o registo é publicado sem fotografia."}
               </div>
               {needsReview && (
-                <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+                <Alert className="border-warning/40 bg-warning/15 text-foreground">
                   <AlertCircle size="16" />
                   <AlertDescription>
                     Este registo vai ficar em verificação até um administrador o

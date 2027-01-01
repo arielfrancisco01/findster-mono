@@ -79,7 +79,7 @@ export default function CitizenDashboard() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Olá, {user?.name.split(" ")[0]}
@@ -116,12 +116,12 @@ export default function CitizenDashboard() {
           tone="success"
         />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {actions.map((action) => (
           <Button
             key={action.href}
             asChild
-            variant="outline"
+            variant={action.href === "/cidadao/procurar" ? "default" : "outline"}
             className="h-auto justify-start py-4"
           >
             <Link href={action.href}>

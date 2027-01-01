@@ -29,36 +29,36 @@ import { Badge } from "../ui/badge";
 import { Separator } from "../ui/separator";
 
 const NAV = [
-  { href: "/cidadao", label: "Dashboard", icon: LayoutDashboard },
-  {
+  { group: "", href: "/cidadao", label: "Dashboard", icon: LayoutDashboard },
+  { group: "Documentos",
     href: "/cidadao/procurar",
     label: "Procurar o meu documento",
     icon: Search,
   },
-  {
+  { group: "Documentos",
     href: "/cidadao/comunicar-perda",
     label: "Comunicar perda",
     icon: FilePlus2,
   },
-  { href: "/cidadao/registar-achado", label: "Registar achado", icon: Camera },
-  {
+  { group: "Documentos", href: "/cidadao/registar-achado", label: "Registar achado", icon: Camera },
+  { group: "Documentos",
     href: "/cidadao/meus-documentos",
     label: "Os meus documentos",
     icon: FolderOpen,
   },
-  {
+  { group: "Recuperação",
     href: "/cidadao/correspondencias",
     label: "Possíveis correspondências",
     icon: GitCompareArrows,
   },
-  {
+  { group: "Recuperação",
     href: "/cidadao/pedidos",
     label: "Pedidos de recuperação",
     icon: ClipboardList,
   },
-  { href: "/cidadao/notificacoes", label: "Notificações", icon: Bell },
-  { href: "/cidadao/perfil", label: "Perfil", icon: User },
-  {
+  { group: "Recuperação", href: "/cidadao/notificacoes", label: "Notificações", icon: Bell },
+  { group: "Conta", href: "/cidadao/perfil", label: "Perfil", icon: User },
+  { group: "Conta",
     href: "/cidadao/seguranca",
     label: "Segurança da conta",
     icon: ShieldCheck,
@@ -81,14 +81,17 @@ export function CitizenSidebar() {
         <Badge variant="secondary">Cidadão</Badge>
       </Link>
       <nav className="flex-1 space-y-2 overflow-y-auto">
-        {NAV.map((item) => {
+        {NAV.map((item, i, list) => {
           const active =
             item.href === "/cidadao"
               ? pathname === "/cidadao"
               : pathname.startsWith(item.href);
           return (
+            <Fragment key={item.href}>
+            {item.group && item.group !== list[i - 1]?.group && (
+              <p className="px-4 pt-2 text-xs font-bold text-muted-foreground">{item.group}</p>
+            )}
             <Link
-              key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
               className={cn(
@@ -106,6 +109,7 @@ export function CitizenSidebar() {
                 </Badge>
               )}
             </Link>
+            </Fragment>
           );
         })}
       </nav>

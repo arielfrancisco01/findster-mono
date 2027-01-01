@@ -122,7 +122,7 @@ export function DocumentReview() {
         type_recognised === false && (
           <p
             role="alert"
-            className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+            className="rounded-xl border border-warning/40 bg-warning/15 p-4 text-sm text-foreground"
           >
             O OCR não reconheceu o tipo de documento nesta fotografia. Confirme
             que é mesmo um documento, do tipo indicado, antes de aprovar.

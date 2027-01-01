@@ -139,7 +139,7 @@ export function SettingsTab() {
         </p>
       )}
       {save.isSuccess && !dirty && (
-        <p role="status" className="text-sm text-emerald-700">
+        <p role="status" className="text-sm text-success">
           Definições guardadas.
         </p>
       )}

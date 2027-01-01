@@ -70,7 +70,7 @@ export default function RedefinirPassePage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {done ? (
-            <Alert className="border-emerald-200 bg-emerald-50 text-emerald-800">
+            <Alert className="border-success/40 bg-success/10 text-success">
               <CheckCircle2 size="16" />
               <AlertDescription>
                 Palavra-passe alterada. Já pode entrar.
