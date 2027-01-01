@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import { LoadError, Loading, Pager } from "@/components/documents/list-state";
+import { LoadError, Loading, Pager, EmptyState } from "@/components/documents/list-state";
 import { StatusBadge } from "@/components/documents/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -118,9 +118,7 @@ export default function AdminDocumentosPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <p className="text-center text-muted-foreground">
-          Nenhum registo encontrado.
-        </p>
+        <EmptyState message="Nenhum registo encontrado." />
       ) : (
         <>
           <Card>

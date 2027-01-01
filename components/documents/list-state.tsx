@@ -32,10 +32,11 @@ export function Pager({ page, last, onChange }: { page: number; last: number; on
   );
 }
 
-export function EmptyState({ message }: { message: string }) {
+export function EmptyState({ message, children }: { message: string; children?: React.ReactNode }) {
   return (
-    <div className="border-y border-dashed py-8 text-center">
+    <div className="flex flex-col items-center gap-4 border-y border-dashed px-4 py-8 text-center">
       <p className="text-muted-foreground">{message}</p>
+      {children}
     </div>
   );
 }

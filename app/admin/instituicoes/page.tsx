@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Clock, MapPin, Phone, Plus } from "lucide-react";
 import { ActionDialog } from "@/components/admin/action-dialog";
-import { LoadError, Loading } from "@/components/documents/list-state";
+import { LoadError, Loading, EmptyState } from "@/components/documents/list-state";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -177,10 +177,7 @@ export default function AdminInstituicoesPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center">
-          <Building2 size="40" className="text-muted-foreground" />
-          <p className="font-medium">Ainda não há pontos de recolha.</p>
-        </div>
+        <EmptyState message="Ainda não há pontos de recolha." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {list.data.map((p) => (

@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-query";
 import { AlertCircle, SearchX } from "lucide-react";
 import { FoundCard } from "@/components/documents/found-card";
-import { LoadError, Loading, Pager } from "@/components/documents/list-state";
+import { LoadError, Loading, Pager, EmptyState } from "@/components/documents/list-state";
 import { ClaimDialog } from "@/components/recovery/claim-dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -63,15 +63,9 @@ export default function CorrespondenciasPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center">
-          <SearchX size="40" className="text-muted-foreground" />
-          <div>
-            <p className="font-medium">Sem correspondências</p>
-            <p className="text-sm text-muted-foreground">
-              Continuamos a procurar. Será notificado quando surgir uma.
-            </p>
-          </div>
-        </div>
+        <EmptyState message="Sem correspondências">
+          <p className="text-sm text-muted-foreground">Continuamos a procurar. Será notificado quando surgir uma.</p>
+        </EmptyState>
       ) : (
         <>
           <ul className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">

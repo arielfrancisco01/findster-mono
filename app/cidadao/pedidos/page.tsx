@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Inbox, Search } from "lucide-react";
-import { LoadError, Loading, Pager } from "@/components/documents/list-state";
+import { LoadError, Loading, Pager, EmptyState } from "@/components/documents/list-state";
 import { RecoveryBadge } from "@/components/recovery/recovery-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,20 +40,14 @@ export default function PedidosPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center">
-          <Inbox size="40" className="text-muted-foreground" />
-          <div>
-            <p className="font-medium">Sem pedidos</p>
-            <p className="text-sm text-muted-foreground">
-              Procure o seu documento e, se o encontrar, peça a recuperação.
-            </p>
-          </div>
+        <EmptyState message="Sem pedidos">
+          <p className="text-sm text-muted-foreground">Procure o seu documento e, se o encontrar, peça a recuperação.</p>
           <Button asChild>
             <Link href="/cidadao/procurar">
               <Search size="16" /> Procurar o meu documento
             </Link>
           </Button>
-        </div>
+        </EmptyState>
       ) : (
         <>
           <ul className="space-y-4">

@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FoundCard } from "@/components/documents/found-card";
-import { LoadError, Loading, Pager } from "@/components/documents/list-state";
+import { LoadError, Loading, Pager, EmptyState } from "@/components/documents/list-state";
 import { LostCard } from "@/components/documents/lost-card";
 import { errorMessage } from "@/lib/api/client";
 import { useDocumentTypes, useMunicipalities, usePublicList } from "@/lib/api/public";
@@ -141,16 +141,9 @@ export default function PesquisaPage() {
       ) : failed ? (
         <LoadError message={errorMessage(failed)} onRetry={() => { found.refetch(); lost.refetch(); }} />
       ) : total === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center space-y-4">
-          <Inbox size="40" className="text-muted-foreground" />
-          <div className="space-y-2">
-            <p className="font-medium">Nenhum resultado</p>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Experimente remover filtros ou pesquisar por termos mais gerais,
-              como o tipo de documento ou o município.
-            </p>
-          </div>
-        </div>
+        <EmptyState message="Nenhum resultado">
+          <p className="max-w-sm text-sm text-muted-foreground">Experimente remover filtros ou pesquisar por termos mais gerais, como o tipo de documento ou o município.</p>
+        </EmptyState>
       ) : (
         <>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

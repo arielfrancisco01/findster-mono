@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { LoadError, Loading, Pager } from "@/components/documents/list-state";
+import { LoadError, Loading, Pager, EmptyState } from "@/components/documents/list-state";
 import { RecoveryBadge } from "@/components/recovery/recovery-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -89,9 +89,7 @@ export default function AdminPedidosPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <p className="text-center text-muted-foreground">
-          Nenhum pedido encontrado.
-        </p>
+        <EmptyState message="Nenhum pedido encontrado." />
       ) : (
         <>
           <ul className="space-y-4">

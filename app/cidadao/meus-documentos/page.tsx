@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Camera, FilePlus2, FolderOpen } from "lucide-react";
-import { LoadError, Loading, Pager } from "@/components/documents/list-state";
+import { LoadError, Loading, Pager, EmptyState } from "@/components/documents/list-state";
 import { StatusBadge } from "@/components/documents/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -65,14 +65,7 @@ export default function MeusDocumentosPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-            <FolderOpen size="32" className="text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              Ainda não tem registos aqui.
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState message="Ainda não tem registos aqui." />
       ) : (
         <>
           <ul className="space-y-4">

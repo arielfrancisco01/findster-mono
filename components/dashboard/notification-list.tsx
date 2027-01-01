@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/documents/list-state";
 import {
   Bell,
   ClipboardCheck,
@@ -29,9 +30,7 @@ interface Props {
 export function NotificationList({ items, onOpen, className }: Props) {
   if (items.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        Sem notificações.
-      </p>
+      <EmptyState message="Sem notificações." />
     );
   }
   return (

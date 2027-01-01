@@ -4,7 +4,7 @@ import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { PackageCheck } from "lucide-react";
 import { DeliveryCard } from "@/components/admin/delivery-card";
-import { LoadError, Loading, Pager } from "@/components/documents/list-state";
+import { LoadError, Loading, Pager, EmptyState } from "@/components/documents/list-state";
 import { adminDeliveries } from "@/lib/api/admin";
 import { errorMessage } from "@/lib/api/client";
 
@@ -33,10 +33,7 @@ export default function AdminEntregasPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center">
-          <PackageCheck size="40" className="text-muted-foreground" />
-          <p className="font-medium">Sem entregas pendentes</p>
-        </div>
+        <EmptyState message="Sem entregas pendentes" />
       ) : (
         <>
           <div className="grid gap-4 lg:grid-cols-2">
