@@ -1,3 +1,4 @@
+import { StubCut } from '@/components/documents/stub-cut';
 import Image from "next/image";
 import { ImageOff, ShieldAlert } from "lucide-react";
 import { StatusBadge } from "@/components/documents/status-badge";
@@ -13,7 +14,7 @@ type FoundCardData = Pick<
 
 export function FoundCard({ report }: { report: FoundCardData }) {
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-md !p-0">
+    <Card className="group overflow-hidden !p-0">
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
         {report.public_image_url ? (
           <Image
@@ -21,7 +22,7 @@ export function FoundCard({ report }: { report: FoundCardData }) {
             alt="Imagem protegida do documento"
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover"
           />
         ) : (
           <span className="flex h-full items-center justify-center text-muted-foreground">
@@ -37,7 +38,8 @@ export function FoundCard({ report }: { report: FoundCardData }) {
         )}
       </div>
       <CardContent className="p-4 sm:p-6">
-        <h3 className="font-semibold leading-tight">{report.type.name}</h3>
+        <h3 className="font-bold leading-tight">{report.type.name}</h3>
+        <StubCut />
         <div className="text-sm text-muted-foreground">
           {report.masked_name && <p>Titular: {report.masked_name}</p>}
           <p>Zona aproximada: {formatZone(report.municipality, report.neighbourhood)}</p>

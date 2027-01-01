@@ -1,3 +1,4 @@
+import { StubCut } from '@/components/documents/stub-cut';
 import { StatusBadge } from '@/components/documents/status-badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -6,12 +7,13 @@ import { formatDatePt, formatZone } from '@/lib/format';
 
 export function LostCard({ report, detailed = false }: { report: PublicListing; detailed?: boolean }) {
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardContent>
-        <div className="space-y-2">
-          <StatusBadge status={report.status} className="w-fit" />
-          <h3 className="font-semibold leading-tight">{report.type.name}</h3>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-bold leading-tight">{report.type.name}</h3>
+          <StatusBadge status={report.status} className="shrink-0" />
         </div>
+        <StubCut />
         <div className="text-sm text-muted-foreground">
           {report.masked_name && <p>Titular: {report.masked_name}</p>}
           <p>Zona aproximada: {formatZone(report.municipality, report.neighbourhood)}</p>

@@ -83,11 +83,14 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <div className="max-w-2xl space-y-8">
+      <section className="relative overflow-hidden bg-foreground text-white">
+        {/* Banner: substituir public/banner.svg para trocar a imagem */}
+        <img src="/banner.svg" alt="" className="absolute inset-0 h-full w-full object-cover object-right opacity-20 md:opacity-100" />
+        <div className="relative mx-auto max-w-6xl px-4 py-16">
+        <div className="max-w-md space-y-8">
           <div className="space-y-4">
             <h1 className="text-balance text-2xl font-bold md:text-4xl">Perdeu um documento?</h1>
-            <p className="text-muted-foreground">Procure entre os documentos perdidos e achados publicados em Luanda.</p>
+            <p className="text-white/80">Procure entre os documentos perdidos e achados publicados em Luanda.</p>
           </div>
           <div className="relative">
             <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -95,54 +98,21 @@ export default function HomePage() {
               readOnly
               aria-label="Pesquisar documentos"
               placeholder="Tipo de documento ou zona"
-              className="h-12 cursor-text pl-10"
+              className="h-12 cursor-text pl-10 text-foreground"
               onClick={() => router.push("/pesquisa")}
               onKeyDown={(e) => e.key === "Enter" && router.push("/pesquisa")}
             />
           </div>
           <p className="text-sm">
             Encontrou um?{" "}
-            <Link href="/cidadao/registar-achado" className="font-bold text-primary underline">Registar achado</Link>
+            <Link href="/cidadao/registar-achado" className="font-bold text-white underline">Registar achado</Link>
           </p>
         </div>
-      </section>
-
-      {/* Como funciona */}
-      <section className="mx-auto max-w-6xl px-4 py-12 md:py-16 space-y-8">
-        <div className="space-y-2">
-          <h2 className="text-center text-2xl font-bold md:text-3xl">
-            Como funciona
-          </h2>
-          <p className="mx-auto max-w-xl text-center text-muted-foreground">
-            Três passos simples, com protecção de dados em todas as fases.
-          </p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <Card key={step.title} className="relative">
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
-                    <step.icon size="24" />
-                  </span>
-                  <span className="text-4xl font-bold text-primary/15">
-                    {i + 1}
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold">{step.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {step.text}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
         </div>
       </section>
 
       {/* Achados recentemente */}
-      <section className="border-y border-border/70 bg-secondary/40 py-12 md:py-16">
+      <section className="border-y border-border/70 bg-secondary/40 py-16">
         <div className="mx-auto max-w-6xl px-4 space-y-8">
           <div className="flex items-end justify-between gap-4">
             <div className="space-y-2">
@@ -172,7 +142,7 @@ export default function HomePage() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {found.data.items.map((r) => (
-                <Link key={r.code} href={`/achados/${r.code}`} className="transition-transform hover:-translate-y-1">
+                <Link key={r.code} href={`/achados/${r.code}`}>
                   <FoundCard report={r} />
                 </Link>
               ))}
@@ -182,7 +152,7 @@ export default function HomePage() {
       </section>
 
       {/* Perdidos recentemente */}
-      <section className="mx-auto max-w-6xl px-4 py-12 md:py-16 space-y-8">
+      <section className="mx-auto max-w-6xl px-4 py-16 space-y-8">
         <div className="flex items-end justify-between gap-4">
           <div className="space-y-2">
             <h2 className="text-2xl font-bold md:text-3xl">
@@ -218,38 +188,28 @@ export default function HomePage() {
           )}
       </section>
 
-      {/* Segurança e confiança */}
-      <section className="border-y border-border/70 bg-secondary/40 py-12 md:py-16">
-        <div className="mx-auto max-w-6xl px-4 space-y-8">
-          <div className="space-y-2">
-            <h2 className="text-center text-2xl font-bold md:text-3xl">
-              Segurança e confiança
-            </h2>
-            <p className="mx-auto max-w-xl text-center text-muted-foreground">
-              A protecção dos dados é um requisito central do KIAME, não um
-              extra.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST.map((item) => (
-              <Card key={item.title}>
-                <CardContent>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-accent-foreground">
-                    <item.icon size="20" />
-                  </span>
-                  <div className="space-y-2">
-                    <h3 className="font-semibold leading-snug">{item.title}</h3>
-                    <p className="text-sm text-muted-foreground">{item.text}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+      {/* Como funciona */}
+      <section className="mx-auto max-w-6xl px-4 py-16 space-y-8">
+        <div className="space-y-2">
+          <h2 className="text-2xl font-bold md:text-3xl">
+            Como funciona
+          </h2>
+          <p className="max-w-xl text-muted-foreground">
+            Três passos simples, com protecção de dados em todas as fases.
+          </p>
         </div>
+        <ol className="grid gap-8 md:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="space-y-2 border-l-2 border-primary pl-4 md:border-l-0 md:border-t-2 md:pl-0 md:pt-4">
+              <h3 className="text-lg font-bold">{i + 1}. {step.title}</h3>
+              <p className="text-muted-foreground">{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* Instituições e pontos de recolha */}
-      <section className="mx-auto max-w-6xl px-4 py-12 md:py-16">
+      <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div className="space-y-4">
             <h2 className="text-2xl font-bold md:text-3xl">
@@ -289,10 +249,36 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Segurança e confiança */}
+      <section className="border-y border-border/70 bg-secondary/40 py-16">
+        <div className="mx-auto max-w-6xl px-4 space-y-8">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold md:text-3xl">
+              Segurança e confiança
+            </h2>
+            <p className="max-w-xl text-muted-foreground">
+              A protecção dos dados é um requisito central do KIAME, não um
+              extra.
+            </p>
+          </div>
+          <ul className="grid gap-8 md:grid-cols-2">
+            {TRUST.map((item) => (
+              <li key={item.title} className="flex gap-4 border-t pt-4">
+                <item.icon size="20" className="shrink-0 text-primary" />
+                <div className="space-y-2">
+                  <h3 className="font-bold">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground">{item.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* FAQ */}
-      <section className="border-t border-border/70 bg-secondary/40 py-12 md:py-16">
+      <section className="border-t border-border/70 bg-secondary/40 py-16">
         <div className="mx-auto max-w-3xl px-4 space-y-8">
-          <h2 className="text-center text-2xl font-bold md:text-3xl">
+          <h2 className="text-2xl font-bold md:text-3xl">
             Perguntas frequentes
           </h2>
           <Accordion type="single" collapsible>
@@ -311,7 +297,7 @@ export default function HomePage() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-6xl px-4 py-12 md:py-16">
+      <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="rounded-2xl border border-primary/20 bg-primary-soft px-6 py-10 text-center md:py-14 space-y-4">
           <div className="space-y-2">
             <h2 className="text-2xl font-bold md:text-3xl">
