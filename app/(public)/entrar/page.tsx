@@ -1,8 +1,9 @@
 "use client";
 
+import { LogoMark } from "@/components/brand/logo";
 import Link from "next/link";
 import { useState } from "react";
-import { Loader2, AlertCircle, MapPin } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,9 +33,7 @@ export default function EntrarPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-16 md:py-20 space-y-8">
       <div className="flex flex-col items-center text-center space-y-4">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
-          <MapPin size="24" />
-        </span>
+        <LogoMark />
         <div className="flex flex-col items-center text-center space-y-2">
           <h1 className="text-2xl font-bold">Entrar no KIAME</h1>
           <p className="text-sm text-muted-foreground">

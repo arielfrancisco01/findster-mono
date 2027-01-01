@@ -85,7 +85,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-foreground text-white">
         {/* Banner: substituir public/banner.svg para trocar a imagem */}
-        <img src="/banner.svg" alt="" className="absolute inset-0 h-full w-full object-cover object-right opacity-20 md:opacity-100" />
+        <img src="/banner.svg" alt="" className="absolute inset-0 h-full w-full object-cover object-right hidden md:block" />
         <div className="relative mx-auto max-w-6xl px-4 py-16">
         <div className="max-w-md space-y-8">
           <div className="space-y-4">
@@ -117,7 +117,7 @@ export default function HomePage() {
           <div className="flex items-end justify-between gap-4">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold md:text-3xl">
-                Achados recentemente
+                Achados recentes
               </h2>
               <p className="text-muted-foreground">
                 Documentos encontrados e publicados com dados protegidos.
@@ -156,7 +156,7 @@ export default function HomePage() {
         <div className="flex items-end justify-between gap-4">
           <div className="space-y-2">
             <h2 className="text-2xl font-bold md:text-3xl">
-              Perdidos recentemente
+              Perdidos recentes
             </h2>
             <p className="text-muted-foreground">
               Registos comunicados por cidadãos, sem exposição de informação
