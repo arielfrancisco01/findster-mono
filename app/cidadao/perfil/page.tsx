@@ -50,7 +50,7 @@ export default function PerfilPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Perfil</h1>
         <p className="text-muted-foreground">
@@ -106,7 +106,7 @@ export default function PerfilPage() {
                 Guardar alterações
               </Button>
               {saved && (
-                <span className="flex items-center gap-1.5 text-sm text-success">
+                <span className="flex items-center gap-2 text-sm text-success">
                   <CheckCircle2 className="h-4 w-4" /> Alterações guardadas
                 </span>
               )}

@@ -36,7 +36,7 @@ export default function AdminDashboard() {
   const { documents, recovery_requests: requests, deliveries } = summary.data;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Dashboard administrativo
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
           />
         )}
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-4">
         {documents && (
           <Button asChild variant="outline">
             <Link href="/admin/documentos">

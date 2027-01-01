@@ -52,7 +52,7 @@ export function EmailsTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <Select
           value={status}
           onValueChange={(v) => {
@@ -103,11 +103,11 @@ export function EmailsTab() {
         </p>
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {list.data.items.map((email) => (
               <li key={email.id}>
                 <Card>
-                  <CardContent className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                  <CardContent className="flex flex-wrap items-center justify-between gap-4 text-sm">
                     <div>
                       <p className="font-medium">{email.subject}</p>
                       <p className="text-muted-foreground">

@@ -13,7 +13,7 @@ export function Loading() {
 
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
+    <div role="alert" className="flex flex-col items-center gap-4 py-8 text-center">
       <AlertCircle size="24" className="text-destructive" />
       <p className="text-sm text-muted-foreground">{message}</p>
       <Button variant="outline" onClick={onRetry}>Tentar novamente</Button>
@@ -29,5 +29,13 @@ export function Pager({ page, last, onChange }: { page: number; last: number; on
       <span className="text-sm text-muted-foreground">Página {page} de {last}</span>
       <Button variant="outline" disabled={page >= last} onClick={() => onChange(page + 1)}>Seguinte</Button>
     </nav>
+  );
+}
+
+export function EmptyState({ message }: { message: string }) {
+  return (
+    <div className="border-y border-dashed py-8 text-center">
+      <p className="text-muted-foreground">{message}</p>
+    </div>
   );
 }

@@ -300,7 +300,7 @@ export default function RegistarAchadoPage() {
               ? "foi publicado com o número oculto e o nome mascarado. A fotografia original continua privada."
               : "foi recebido e será revisto pela equipa antes de ser publicado. A fotografia continua privada."}
           </p>
-          <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+          <div className="mt-8 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
             <Button onClick={() => router.push(`/cidadao/documentos/${code}`)}>
               Ver o registo
             </Button>
@@ -317,7 +317,7 @@ export default function RegistarAchadoPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Registar documento encontrado
@@ -431,7 +431,7 @@ export default function RegistarAchadoPage() {
                     onDragLeave={() => setDragOver(false)}
                     onDrop={onDrop}
                     className={cn(
-                      "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors space-y-4",
+                      "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-8 py-16 text-center transition-colors space-y-4",
                       dragOver
                         ? "border-primary bg-primary-soft/50"
                         : "border-border hover:border-primary/50 hover:bg-secondary/50",
@@ -539,7 +539,7 @@ export default function RegistarAchadoPage() {
                   <div className="flex items-start gap-2">
                     <Checkbox
                       id="consent"
-                      className="mt-1"
+                      className="mt-2"
                       checked={consent}
                       onCheckedChange={(v) => setConsent(v === true)}
                     />
@@ -737,7 +737,7 @@ export default function RegistarAchadoPage() {
               <div className="flex items-start gap-2">
                 <Checkbox
                   id="truthful"
-                  className="mt-1"
+                  className="mt-2"
                   checked={truthful}
                   onCheckedChange={(v) => setTruthful(v === true)}
                 />

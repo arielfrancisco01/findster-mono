@@ -37,7 +37,7 @@ export default function AdminPedidosPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Gestão de pedidos de recuperação
@@ -48,7 +48,7 @@ export default function AdminPedidosPage() {
         </p>
       </div>
       <Card>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
+        <CardContent className="grid gap-4 sm:grid-cols-2">
           <Input
             aria-label="Código do pedido"
             value={code}
@@ -94,12 +94,12 @@ export default function AdminPedidosPage() {
         </p>
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {list.data.items.map((r) => (
               <li key={r.code}>
                 <Link href={`/admin/pedidos/${r.code}`} className="block">
                   <Card className="transition-shadow hover:shadow-md">
-                    <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                    <CardContent className="flex flex-wrap items-center justify-between gap-4">
                       <div>
                         <p className="font-semibold">
                           {r.document_type ?? "Documento"}

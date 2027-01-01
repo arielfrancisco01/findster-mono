@@ -57,7 +57,7 @@ export default function RegistarPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-md flex-col px-4 py-12 md:py-20 space-y-8">
+    <div className="mx-auto flex max-w-md flex-col px-4 py-16 md:py-20 space-y-8">
       <div className="flex flex-col items-center text-center space-y-4">
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
           <MapPin size="24" />
@@ -138,7 +138,7 @@ export default function RegistarPage() {
                 id="terms"
                 checked={accepted}
                 onCheckedChange={(v) => setAccepted(v === true)}
-                className="mt-1"
+                className="mt-2"
               />
               <label
                 htmlFor="terms"

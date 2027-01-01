@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LoadError, Loading, Pager } from '@/components/documents/list-state';
+import { LoadError, Loading, Pager, EmptyState } from '@/components/documents/list-state';
 import { LostCard } from '@/components/documents/lost-card';
 import { errorMessage } from '@/lib/api/client';
 import { usePublicList } from '@/lib/api/public';
@@ -24,7 +24,7 @@ export function LostList() {
       ) : list.isError ? (
         <LoadError message={errorMessage(list.error)} onRetry={() => list.refetch()} />
       ) : list.data.items.length === 0 ? (
-        <p className="text-center text-muted-foreground">Nenhum registo de perda publicado neste momento.</p>
+        <EmptyState message="Nenhum registo de perda publicado neste momento." />
       ) : (
         <>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

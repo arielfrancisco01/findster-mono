@@ -90,7 +90,7 @@ export function RequestDetail() {
   const failure = respond.error ?? cancel.error;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Button variant="ghost" asChild className="text-muted-foreground">
         <Link href="/cidadao/pedidos">
           <ArrowLeft size="16" /> Os meus pedidos
@@ -127,7 +127,7 @@ export function RequestDetail() {
           <CardHeader>
             <CardTitle className="text-base">Onde levantar</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1 text-sm">
+          <CardContent className="space-y-2 text-sm">
             <p className="flex items-center gap-2 font-medium">
               <MapPin size="16" /> {point.name}
             </p>
@@ -176,7 +176,7 @@ export function RequestDetail() {
         </form>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-2">
         <FoundCard report={request.found} />
         <Card>
           <CardHeader>
@@ -210,7 +210,7 @@ export function RequestDetail() {
             <CardTitle className="text-base">As suas respostas</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="space-y-3 text-sm">
+            <dl className="space-y-4 text-sm">
               {request.answers.map((a, i) => (
                 <div key={i}>
                   <dt className="text-muted-foreground">{a.question}</dt>

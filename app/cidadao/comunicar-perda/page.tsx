@@ -216,12 +216,12 @@ export default function ComunicarPerdaPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Comunicar documento perdido
         </h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="mt-2 text-muted-foreground">
           Preencha os passos abaixo. A sua localização exacta nunca é publicada.
         </p>
       </div>
@@ -415,7 +415,7 @@ export default function ComunicarPerdaPage() {
                   id="truthful"
                   checked={form.truthful}
                   onCheckedChange={(v) => set("truthful", v === true)}
-                  className="mt-1"
+                  className="mt-2"
                 />
                 <label
                   htmlFor="truthful"

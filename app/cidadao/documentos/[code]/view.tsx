@@ -84,7 +84,7 @@ export function DocumentDetail() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Button variant="ghost" asChild className="text-muted-foreground">
         <Link href="/cidadao/meus-documentos">
           <ArrowLeft size="16" /> Os meus documentos

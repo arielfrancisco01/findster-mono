@@ -96,10 +96,10 @@ function PointForm({
         await onSaved();
       }}
     >
-      <div className="space-y-3">
+      <div className="space-y-4">
         <FieldError message={form.name || form.address ? problem : ""} />
         {fields.map(([key, label]) => (
-          <div key={key} className="space-y-1">
+          <div key={key} className="space-y-2">
             <Label htmlFor={`point-${key}`}>{label}</Label>
             <Input
               id={`point-${key}`}
@@ -108,7 +108,7 @@ function PointForm({
             />
           </div>
         ))}
-        <div className="space-y-1">
+        <div className="space-y-2">
           <Label htmlFor="point-municipality">Município</Label>
           <Select
             value={form.municipality}
@@ -152,7 +152,7 @@ export default function AdminInstituicoesPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-2xl font-bold md:text-3xl">
@@ -177,7 +177,7 @@ export default function AdminInstituicoesPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center">
           <Building2 size="40" className="text-muted-foreground" />
           <p className="font-medium">Ainda não há pontos de recolha.</p>
         </div>
@@ -185,14 +185,14 @@ export default function AdminInstituicoesPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {list.data.map((p) => (
             <Card key={p.id}>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-semibold">{p.name}</h2>
                   <Badge variant={p.is_active ? "default" : "secondary"}>
                     {p.is_active ? "Activo" : "Inactivo"}
                   </Badge>
                 </div>
-                <div className="space-y-1 text-sm text-muted-foreground">
+                <div className="space-y-2 text-sm text-muted-foreground">
                   <p className="flex items-center gap-2">
                     <MapPin size="16" />{" "}
                     {[p.address, p.municipality].filter(Boolean).join(", ")}
@@ -208,7 +208,7 @@ export default function AdminInstituicoesPage() {
                     </p>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-4">
                   <PointForm point={p} onSaved={refresh} />
                   <ActionDialog
                     label="Eliminar"

@@ -22,7 +22,7 @@ export default function PedidosPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Pedidos de recuperação
@@ -40,7 +40,7 @@ export default function PedidosPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center">
           <Inbox size="40" className="text-muted-foreground" />
           <div>
             <p className="font-medium">Sem pedidos</p>
@@ -56,12 +56,12 @@ export default function PedidosPage() {
         </div>
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {list.data.items.map((r) => (
               <li key={r.code}>
                 <Link href={`/cidadao/pedidos/${r.code}`} className="block">
                   <Card className="transition-shadow hover:shadow-md">
-                    <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                    <CardContent className="flex flex-wrap items-center justify-between gap-4">
                       <div>
                         <p className="font-semibold">{r.found.type.name}</p>
                         {r.found.masked_name && (

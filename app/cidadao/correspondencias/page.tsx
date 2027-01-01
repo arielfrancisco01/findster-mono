@@ -34,7 +34,7 @@ export default function CorrespondenciasPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Possíveis correspondências
@@ -63,7 +63,7 @@ export default function CorrespondenciasPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center">
           <SearchX size="40" className="text-muted-foreground" />
           <div>
             <p className="font-medium">Sem correspondências</p>
@@ -74,9 +74,9 @@ export default function CorrespondenciasPage() {
         </div>
       ) : (
         <>
-          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
             {list.data.items.map((match) => (
-              <li key={match.id} className="space-y-3">
+              <li key={match.id} className="space-y-4">
                 <Badge variant="secondary">
                   {MATCH_LABEL[match.classification]}
                 </Badge>

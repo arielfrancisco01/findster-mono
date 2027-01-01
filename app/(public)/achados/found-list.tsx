@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { FoundCard } from '@/components/documents/found-card';
-import { LoadError, Loading, Pager } from '@/components/documents/list-state';
+import { LoadError, Loading, Pager, EmptyState } from '@/components/documents/list-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { errorMessage } from '@/lib/api/client';
@@ -27,7 +27,7 @@ export function FoundList() {
       ) : list.isError ? (
         <LoadError message={errorMessage(list.error)} onRetry={() => list.refetch()} />
       ) : list.data.items.length === 0 ? (
-        <p className="text-center text-muted-foreground">Nenhum achado publicado neste momento.</p>
+        <EmptyState message="Nenhum achado publicado neste momento." />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

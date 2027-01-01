@@ -72,7 +72,7 @@ function EditUser({ account }: { account: AdminUser }) {
       }}
     >
       <div className="space-y-4">
-        <div className="space-y-1">
+        <div className="space-y-2">
           <Label htmlFor="role">Perfil</Label>
           <Select value={role} onValueChange={(v) => setRole(v as Role)}>
             <SelectTrigger id="role">
@@ -144,7 +144,7 @@ export default function AdminUtilizadoresPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Gestão de utilizadores
@@ -154,7 +154,7 @@ export default function AdminUtilizadoresPage() {
         </p>
       </div>
       <Card>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
+        <CardContent className="grid gap-4 sm:grid-cols-3">
           <Input
             aria-label="Pesquisar utilizadores"
             value={q}
@@ -241,7 +241,7 @@ export default function AdminUtilizadoresPage() {
                 </TableBody>
               </Table>
               {list.data.items.length === 0 && (
-                <p className="py-6 text-center text-muted-foreground">
+                <p className="py-8 text-center text-muted-foreground">
                   Nenhum utilizador encontrado.
                 </p>
               )}

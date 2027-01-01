@@ -20,7 +20,7 @@ export function DeliveryDetail() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Button variant="ghost" asChild className="text-muted-foreground">
         <Link href="/admin/entregas">
           <ArrowLeft size="16" /> Entregas

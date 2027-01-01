@@ -32,7 +32,7 @@ const NAV_GROUPS = [
 export function PublicFooter() {
   return (
     <footer className="border-t border-border/70 bg-secondary/50">
-      <div className="mx-auto max-w-6xl px-4 py-12 space-y-8">
+      <div className="mx-auto max-w-6xl px-4 py-16 space-y-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="space-y-2">
             <Link href="/">

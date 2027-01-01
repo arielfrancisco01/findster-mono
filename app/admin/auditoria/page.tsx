@@ -50,7 +50,7 @@ export default function AdminAuditoriaPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Histórico de actividades
@@ -58,8 +58,8 @@ export default function AdminAuditoriaPage() {
         <p className="text-muted-foreground">Quem fez o quê, e quando.</p>
       </div>
       <Card>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
-          <div className="space-y-1">
+        <CardContent className="grid gap-4 sm:grid-cols-3">
+          <div className="space-y-2">
             <Label htmlFor="action">Acção</Label>
             <Select value={action} onValueChange={change(setAction)}>
               <SelectTrigger id="action">
@@ -75,7 +75,7 @@ export default function AdminAuditoriaPage() {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="from">De</Label>
             <Input
               id="from"
@@ -85,7 +85,7 @@ export default function AdminAuditoriaPage() {
               onChange={(e) => change(setFrom)(e.target.value)}
             />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="to">Até</Label>
             <Input
               id="to"
@@ -132,7 +132,7 @@ export default function AdminAuditoriaPage() {
                 </TableBody>
               </Table>
               {list.data.items.length === 0 && (
-                <p className="py-6 text-center text-muted-foreground">
+                <p className="py-8 text-center text-muted-foreground">
                   Sem actividades neste filtro.
                 </p>
               )}

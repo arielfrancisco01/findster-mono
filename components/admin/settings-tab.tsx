@@ -53,7 +53,7 @@ export function SettingsTab() {
   const dirty = Object.keys(changes).length > 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {list.data.map((group) => (
         <Card key={group.key}>
           <CardHeader>
@@ -70,7 +70,7 @@ export function SettingsTab() {
               return (
                 <div
                   key={item.key}
-                  className="flex flex-wrap items-start justify-between gap-3"
+                  className="flex flex-wrap items-start justify-between gap-4"
                 >
                   <div className="max-w-md">
                     <label htmlFor={item.key} className="text-sm font-medium">
@@ -143,7 +143,7 @@ export function SettingsTab() {
           Definições guardadas.
         </p>
       )}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-4">
         <Button
           disabled={
             !dirty || save.isPending || Object.values(changes).includes("")

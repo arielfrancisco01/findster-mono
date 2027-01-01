@@ -13,7 +13,7 @@ export default function CitizenLayout({
       <div className="flex flex-col lg:flex-row min-h-screen bg-background">
         <CitizenSidebar />
         <div className="min-w-0 flex-1">
-          <main className="mx-auto max-w-5xl px-4 py-8 md:px-6 lg:px-8">
+          <main className="mx-auto max-w-5xl px-4 py-8 md:px-8 lg:px-8">
             {children}
           </main>
         </div>

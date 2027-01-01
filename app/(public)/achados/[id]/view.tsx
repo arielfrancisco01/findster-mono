@@ -81,7 +81,7 @@ export function FoundDetail() {
               Sem imagem pública
             </p>
           )}
-          <div className="absolute inset-x-2 bottom-2 flex items-center gap-2 rounded-md bg-black/60 px-2 py-1 text-xs text-white backdrop-blur">
+          <div className="absolute inset-x-2 bottom-2 flex items-center gap-2 rounded-md bg-black/60 px-2 py-2 text-xs text-white backdrop-blur">
             <ShieldAlert size="16" className="shrink-0" />
             Versão pública redigida — a imagem original não é acessível nem
             descarregável.
@@ -102,7 +102,7 @@ export function FoundDetail() {
           <Card>
             <CardContent className="space-y-4 text-sm">
               <div className="flex items-start gap-2">
-                <MapPin size="16" className="mt-1 shrink-0 text-primary" />
+                <MapPin size="16" className="mt-2 shrink-0 text-primary" />
                 <div>
                   <p className="font-medium">Zona aproximada</p>
                   <p className="text-muted-foreground">
@@ -115,7 +115,7 @@ export function FoundDetail() {
               <div className="flex items-start gap-2">
                 <CalendarDays
                   size="16"
-                  className="mt-1 shrink-0 text-primary"
+                  className="mt-2 shrink-0 text-primary"
                 />
                 <div>
                   <p className="font-medium">Data do achado</p>

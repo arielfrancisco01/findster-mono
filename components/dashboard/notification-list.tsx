@@ -48,7 +48,7 @@ export function NotificationList({ items, onOpen, className }: Props) {
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-accent-foreground">
                 <Icon className="h-4 w-4" />
               </span>
-              <span className="min-w-0 space-y-1">
+              <span className="min-w-0 space-y-2">
                 <span
                   className={cn(
                     "block text-sm leading-snug",
@@ -67,7 +67,7 @@ export function NotificationList({ items, onOpen, className }: Props) {
               {!n.is_read && (
                 <span
                   aria-label="Por ler"
-                  className="ml-auto mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary"
+                  className="ml-auto mt-2 h-2 w-2 shrink-0 rounded-full bg-primary"
                 />
               )}
             </button>

@@ -100,7 +100,7 @@ export function DocumentReview() {
     doc.fields.find((f) => f.key === key)?.value ?? "";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Button variant="ghost" asChild className="text-muted-foreground">
         <Link href="/admin/documentos">
           <ArrowLeft size="16" /> Documentos
@@ -129,7 +129,7 @@ export function DocumentReview() {
           </p>
         )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Dados reservados</CardTitle>
@@ -193,7 +193,7 @@ export function DocumentReview() {
           </CardHeader>
           <CardContent className="space-y-2">
             {recovery_requests.map((r) => (
-              <div key={r.code} className="flex items-center gap-3 text-sm">
+              <div key={r.code} className="flex items-center gap-4 text-sm">
                 {can("validar_pedidos") ? (
                   <Link
                     href={`/admin/pedidos/${r.code}`}
@@ -217,7 +217,7 @@ export function DocumentReview() {
           equipa.
         </p>
       ) : (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-4">
           {reviewable && (
             <>
               <ActionDialog

@@ -141,7 +141,7 @@ export default function PesquisaPage() {
       ) : failed ? (
         <LoadError message={errorMessage(failed)} onRetry={() => { found.refetch(); lost.refetch(); }} />
       ) : total === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center space-y-4">
+        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center space-y-4">
           <Inbox size="40" className="text-muted-foreground" />
           <div className="space-y-2">
             <p className="font-medium">Nenhum resultado</p>

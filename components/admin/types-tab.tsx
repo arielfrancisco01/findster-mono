@@ -36,7 +36,7 @@ function Question({
     onSuccess: onSaved,
   });
   return (
-    <li className="flex flex-wrap items-center gap-3 text-sm">
+    <li className="flex flex-wrap items-center gap-4 text-sm">
       <span
         className={
           question.is_active
@@ -132,7 +132,7 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
         <div>
           <CardTitle className="text-base">{type.name}</CardTitle>
           <p className="text-xs text-muted-foreground">
@@ -142,7 +142,7 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
             {type.documents_count ?? 0} registos
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <ActionDialog
             label="Editar tipo"
             variant="outline"
@@ -169,10 +169,10 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
               await refresh();
             }}
           >
-            <div className="space-y-3">
+            <div className="space-y-4">
               <FieldError message={form.name ? typeProblem : ""} />
               {fields.map(([key, label]) => (
-                <div key={key} className="space-y-1">
+                <div key={key} className="space-y-2">
                   <Label htmlFor={`type-${key}`}>{label}</Label>
                   <Input
                     id={`type-${key}`}
@@ -206,7 +206,7 @@ function TypeCard({ type }: { type: AdminDocumentType }) {
             onRetry={() => questions.refetch()}
           />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {questions.data.map((q) => (
               <Question key={q.id} question={q} onSaved={refresh} />
             ))}
@@ -258,7 +258,7 @@ export function TypesTab() {
       />
     );
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {list.data.map((type) => (
         <TypeCard key={type.id} type={type} />
       ))}

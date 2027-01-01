@@ -25,7 +25,7 @@ export default function MeusDocumentosPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Os meus documentos</h1>
         <p className="text-muted-foreground">
@@ -75,7 +75,7 @@ export default function MeusDocumentosPage() {
         </Card>
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {list.data.items.map((doc) => (
               <li key={doc.code}>
                 <Link
@@ -83,7 +83,7 @@ export default function MeusDocumentosPage() {
                   className="block"
                 >
                   <Card className="transition-shadow hover:shadow-md">
-                    <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                    <CardContent className="flex flex-wrap items-center justify-between gap-4">
                       <div>
                         <p className="font-semibold">
                           {doc.type?.name ?? "Documento por identificar"}

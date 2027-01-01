@@ -18,7 +18,7 @@ export default function AdminEntregasPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Gestão de entregas</h1>
         <p className="text-muted-foreground">
@@ -33,7 +33,7 @@ export default function AdminEntregasPage() {
           onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center">
           <PackageCheck size="40" className="text-muted-foreground" />
           <p className="font-medium">Sem entregas pendentes</p>
         </div>

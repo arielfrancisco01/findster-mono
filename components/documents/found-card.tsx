@@ -31,13 +31,13 @@ export function FoundCard({ report }: { report: FoundCardData }) {
         )}
         <StatusBadge status={report.status} className="absolute top-2 right-2" />
         {report.public_image_url && (
-          <div className="absolute bottom-2 left-2 right-2 flex items-center gap-2 rounded-md bg-black/55 px-2 py-1 text-xs text-white backdrop-blur">
+          <div className="absolute bottom-2 left-2 right-2 flex items-center gap-2 rounded-md bg-black/55 px-2 py-2 text-xs text-white backdrop-blur">
             <ShieldAlert size="16" className="shrink-0" />
             Imagem protegida — dados pessoais ocultos
           </div>
         )}
       </div>
-      <CardContent className="p-4 sm:p-6">
+      <CardContent className="p-4 sm:p-8">
         <h3 className="font-bold leading-tight">{report.type.name}</h3>
         <StubCut />
         <div className="text-sm text-muted-foreground">

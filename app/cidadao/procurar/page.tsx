@@ -57,7 +57,7 @@ export default function ProcurarPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">
           Procurar o meu documento

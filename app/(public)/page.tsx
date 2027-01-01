@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/accordion";
 import { FoundCard } from "@/components/documents/found-card";
 import { LostCard } from "@/components/documents/lost-card";
-import { LoadError, Loading } from "@/components/documents/list-state";
+import { LoadError, Loading, EmptyState } from "@/components/documents/list-state";
 import { errorMessage } from "@/lib/api/client";
 import { useCollectionPoints, usePublicList } from "@/lib/api/public";
 import {
@@ -138,7 +138,7 @@ export default function HomePage() {
           ) : found.isError ? (
             <LoadError message={errorMessage(found.error)} onRetry={() => found.refetch()} />
           ) : found.data.items.length === 0 ? (
-            <p className="text-center text-muted-foreground">Ainda não há achados publicados.</p>
+            <EmptyState message="Ainda não há achados publicados." />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {found.data.items.map((r) => (
@@ -178,7 +178,7 @@ export default function HomePage() {
           ) : lost.isError ? (
             <LoadError message={errorMessage(lost.error)} onRetry={() => lost.refetch()} />
           ) : lost.data.items.length === 0 ? (
-            <p className="text-center text-muted-foreground">Ainda não há perdas publicadas.</p>
+            <EmptyState message="Ainda não há perdas publicadas." />
           ) : (
             <div className="grid gap-4 md:grid-cols-3">
               {lost.data.items.map((r) => (
@@ -298,7 +298,7 @@ export default function HomePage() {
 
       {/* CTA */}
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <div className="rounded-2xl border border-primary/20 bg-primary-soft px-6 py-10 text-center md:py-14 space-y-4">
+        <div className="rounded-2xl border border-primary/20 bg-primary-soft px-8 py-10 text-center md:py-14 space-y-4">
           <div className="space-y-2">
             <h2 className="text-2xl font-bold md:text-3xl">
               Perdeu ou encontrou um documento?
@@ -308,7 +308,7 @@ export default function HomePage() {
               legítimos proprietários.
             </p>
           </div>
-          <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="flex flex-col justify-center gap-4 sm:flex-row">
             <Button asChild size="lg">
               <Link href="/cidadao/comunicar-perda">Comunicar perda</Link>
             </Button>

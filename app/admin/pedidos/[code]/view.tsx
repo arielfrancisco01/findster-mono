@@ -91,7 +91,7 @@ export function RequestReview() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Button variant="ghost" asChild className="text-muted-foreground">
         <Link href="/admin/pedidos">
           <ArrowLeft size="16" /> Pedidos
@@ -107,7 +107,7 @@ export function RequestReview() {
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Requerente</CardTitle>
@@ -226,7 +226,7 @@ export function RequestReview() {
           equipa.
         </p>
       ) : (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-4">
           {request.status === "pendente" && (
             <Button onClick={start}>Iniciar análise</Button>
           )}

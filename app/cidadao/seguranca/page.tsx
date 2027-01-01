@@ -60,7 +60,7 @@ export default function SegurancaPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Segurança da conta</h1>
         <p className="text-muted-foreground">Proteja o acesso à sua conta.</p>
@@ -82,9 +82,9 @@ export default function SegurancaPage() {
                 className={`text-sm ${message.type === "ok" ? "text-success" : "text-destructive"}`}
               >
                 {message.type === "ok" ? (
-                  <CheckCircle2 size="16" className="mr-1.5 inline" />
+                  <CheckCircle2 size="16" className="mr-2 inline" />
                 ) : (
-                  <AlertCircle size="16" className="mr-1.5 inline" />
+                  <AlertCircle size="16" className="mr-2 inline" />
                 )}
                 {message.text}
               </p>

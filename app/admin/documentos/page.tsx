@@ -63,7 +63,7 @@ export default function AdminDocumentosPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="text-2xl font-bold md:text-3xl">Gestão de documentos</h1>
         <p className="text-muted-foreground">
@@ -71,7 +71,7 @@ export default function AdminDocumentosPage() {
         </p>
       </div>
       <Card>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
+        <CardContent className="grid gap-4 sm:grid-cols-3">
           <div className="relative">
             <Search
               size="16"

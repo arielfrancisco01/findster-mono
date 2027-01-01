@@ -57,7 +57,7 @@ export default function RedefinirPassePage() {
   const invalid = link && (!link.token || !link.email);
 
   return (
-    <div className="mx-auto flex max-w-md flex-col px-4 py-12 md:py-20 space-y-8">
+    <div className="mx-auto flex max-w-md flex-col px-4 py-16 md:py-20 space-y-8">
       <div className="flex flex-col items-center text-center space-y-4">
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
           <KeyRound size="24" />

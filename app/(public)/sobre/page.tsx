@@ -41,7 +41,7 @@ export default function SobrePage() {
           </p>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-4 py-12 md:py-16">
+      <section className="mx-auto max-w-6xl px-4 py-16 md:py-16">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div className="overflow-hidden rounded-xl border border-border">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -73,7 +73,7 @@ export default function SobrePage() {
           </div>
         </div>
       </section>
-      <section className="border-t border-border/70 bg-secondary/40 py-12 md:py-16">
+      <section className="border-t border-border/70 bg-secondary/40 py-16 md:py-16">
         <div className="mx-auto max-w-6xl px-4 space-y-8">
           <h2 className="text-center text-2xl font-bold md:text-3xl">
             Os nossos valores
@@ -95,8 +95,8 @@ export default function SobrePage() {
           </div>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center space-y-4">
+      <section className="mx-auto max-w-6xl px-4 py-16 md:py-16">
+        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-8 py-16 text-center space-y-4">
           <Building2 size="40" className="text-muted-foreground" />
           <div className="space-y-2">
             <h3 className="font-semibold">Nota institucional</h3>
