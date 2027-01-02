@@ -84,7 +84,7 @@ export function PublicHeader() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center gap-2 rounded-full outline-none ring-primary focus-visible:ring-2">
-                    <Avatar className="h-9 w-9">
+                    <Avatar className="h-10 w-10">
                       <AvatarFallback className="bg-primary-soft text-sm font-semibold text-accent-foreground">
                         {user.name.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
@@ -115,14 +115,11 @@ export function PublicHeader() {
             ) : (
               <>
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   asChild
                   className="hidden sm:inline-flex"
                 >
                   <Link href="/entrar">Entrar</Link>
-                </Button>
-                <Button asChild className="hidden sm:inline-flex">
-                  <Link href="/cidadao/comunicar-perda">Comunicar perda</Link>
                 </Button>
               </>
             )}
@@ -152,23 +149,13 @@ export function PublicHeader() {
               </Link>
             ))}
             {!user && (
-              <div className="flex flex-col gap-2">
-                <Link
-                  href="/entrar"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-md px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-                >
-                  Entrar
-                </Link>
-                <Button asChild>
-                  <Link
-                    href="/cidadao/comunicar-perda"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <FileSearch size="16" /> Comunicar perda
-                  </Link>
-                </Button>
-              </div>
+              <Link
+                href="/entrar"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-md px-4 py-2 text-sm font-bold bg-secondary text-foreground"
+              >
+                Entrar
+              </Link>
             )}
           </nav>
         </div>

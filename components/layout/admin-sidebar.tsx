@@ -99,7 +99,7 @@ export function AdminSidebar() {
               {item.href === "/admin/notificacoes" && unread > 0 && (
                 <span
                   aria-label={`${unread} por ler`}
-                  className="ml-auto rounded-full bg-primary px-2 text-xs text-primary-foreground"
+                  className="ml-auto rounded-full bg-primary px-2 text-xs text-card"
                 >
                   {unread}
                 </span>

@@ -105,7 +105,7 @@ export default function ProcurarPage() {
                   id="number"
                   value={number}
                   onChange={(e) => edit(setNumber)(e.target.value)}
-                  placeholder={type?.number_format.example ?? ""}
+                  placeholder={type?.number_format.example ?? "Número do documento"}
                   aria-invalid={Boolean(numberError)}
                   aria-describedby="number-help"
                   spellCheck={false}

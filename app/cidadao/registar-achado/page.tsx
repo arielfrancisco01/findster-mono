@@ -333,7 +333,7 @@ export default function RegistarAchadoPage() {
               className={cn(
                 "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
                 i < step && "bg-success/10 text-success",
-                i === step && "bg-primary text-primary-foreground",
+                i === step && "bg-primary text-card",
                 i > step && "bg-secondary text-muted-foreground",
               )}
             >

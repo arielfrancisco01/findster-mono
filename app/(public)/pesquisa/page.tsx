@@ -15,10 +15,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FoundCard } from "@/components/documents/found-card";
-import { LoadError, Loading, Pager, EmptyState } from "@/components/documents/list-state";
+import {
+  LoadError,
+  Loading,
+  Pager,
+  EmptyState,
+} from "@/components/documents/list-state";
 import { LostCard } from "@/components/documents/lost-card";
 import { errorMessage } from "@/lib/api/client";
-import { useDocumentTypes, useMunicipalities, usePublicList } from "@/lib/api/public";
+import {
+  useDocumentTypes,
+  useMunicipalities,
+  usePublicList,
+} from "@/lib/api/public";
 
 export default function PesquisaPage() {
   const params = useSearchParams();
@@ -52,7 +61,10 @@ export default function PesquisaPage() {
   const pending = found.isPending || lost.isPending;
   const failed = found.error ?? lost.error;
   const total = (found.data?.meta.total ?? 0) + (lost.data?.meta.total ?? 0);
-  const lastPage = Math.max(found.data?.meta.last_page ?? 1, lost.data?.meta.last_page ?? 1);
+  const lastPage = Math.max(
+    found.data?.meta.last_page ?? 1,
+    lost.data?.meta.last_page ?? 1,
+  );
   const change = (set: (value: string) => void) => (value: string) => {
     set(value);
     setPage(1);
@@ -61,14 +73,22 @@ export default function PesquisaPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-14 space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-medium tracking-tight md:text-4xl">Pesquisa</h1>
+        <h1 className="text-3xl font-medium tracking-tight md:text-4xl">
+          Pesquisa
+        </h1>
         <p className="max-w-2xl text-muted-foreground">
           Pesquise por tipo, zona ou palavra-chave. Os resultados respeitam a
           protecção de dados: nenhuma informação identificativa é apresentada.
         </p>
         <p className="text-sm">
           Procura o seu documento?{" "}
-          <Link href="/cidadao/procurar" className="font-medium text-foreground underline">Procure pelo número</Link>.
+          <Link
+            href="/cidadao/procurar"
+            className="font-medium text-foreground underline"
+          >
+            Procure pelo número
+          </Link>
+          .
         </p>
       </div>
       <Card>
@@ -79,7 +99,7 @@ export default function PesquisaPage() {
               setTerm(q);
               setPage(1);
             }}
-            className="flex gap-4"
+            className="flex gap-2 sm:gap-4"
           >
             <div className="relative flex-1">
               <Search
@@ -94,7 +114,10 @@ export default function PesquisaPage() {
                 className="pl-10"
               />
             </div>
-            <Button type="submit">Pesquisar</Button>
+            <Button type="submit">
+              <Search size="16" className="text-card block sm:hidden" />
+              <span className="hidden sm:block">Pesquisar</span>
+            </Button>
           </form>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -119,7 +142,10 @@ export default function PesquisaPage() {
               <label className="block text-xs font-medium text-muted-foreground">
                 Município
               </label>
-              <Select value={municipality} onValueChange={change(setMunicipality)}>
+              <Select
+                value={municipality}
+                onValueChange={change(setMunicipality)}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -139,23 +165,38 @@ export default function PesquisaPage() {
       {pending ? (
         <Loading />
       ) : failed ? (
-        <LoadError message={errorMessage(failed)} onRetry={() => { found.refetch(); lost.refetch(); }} />
+        <LoadError
+          message={errorMessage(failed)}
+          onRetry={() => {
+            found.refetch();
+            lost.refetch();
+          }}
+        />
       ) : total === 0 ? (
         <EmptyState message="Nenhum resultado">
-          <p className="max-w-sm text-sm text-muted-foreground">Experimente remover filtros ou pesquisar por termos mais gerais, como o tipo de documento ou o município.</p>
+          <p className="max-w-sm text-sm text-muted-foreground">
+            Experimente remover filtros ou pesquisar por termos mais gerais,
+            como o tipo de documento ou o município.
+          </p>
         </EmptyState>
       ) : (
         <>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <SlidersHorizontal size="16" />
-            {total === 1 ? "1 resultado encontrado." : `${total} resultados encontrados.`}
+            {total === 1
+              ? "1 resultado encontrado."
+              : `${total} resultados encontrados.`}
           </div>
           {foundResults.length > 0 && (
             <section className="space-y-4">
               <h2 className="text-lg font-semibold">Achados correspondentes</h2>
               <div className="flex flex-col gap-2">
                 {foundResults.map((r) => (
-                  <Link key={r.code} href={`/achados/${r.code}`} className="transition-transform hover:-translate-y-1">
+                  <Link
+                    key={r.code}
+                    href={`/achados/${r.code}`}
+                    className="transition-transform hover:-translate-y-1"
+                  >
                     <FoundCard report={r} />
                   </Link>
                 ))}

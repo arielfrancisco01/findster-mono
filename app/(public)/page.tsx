@@ -216,9 +216,7 @@ export default function HomePage() {
             </h2>
             <p className="leading-relaxed text-muted-foreground">
               A devolução dos documentos ocorre em instituições e pontos de
-              recolha autorizados, com registo de entrega. A participação de
-              entidades institucionais é configurável na plataforma e não é
-              apresentada como parceria formalmente estabelecida.
+              recolha autorizados.
             </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
               {points.data?.map((point) => (
