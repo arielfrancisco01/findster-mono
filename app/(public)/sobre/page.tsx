@@ -29,7 +29,7 @@ export default function SobrePage() {
     <div>
       <section className="border-b border-border/70 bg-secondary/40">
         <div className="mx-auto max-w-6xl px-4 py-14 md:py-20 space-y-4">
-          <h1 className="max-w-2xl text-balance text-3xl font-bold md:text-4xl">
+          <h1 className="max-w-2xl text-balance text-3xl font-medium tracking-tight md:text-4xl">
             Quem perde encontra. Quem encontra devolve.
           </h1>
           <p className="max-w-2xl leading-relaxed text-muted-foreground">
@@ -52,7 +52,7 @@ export default function SobrePage() {
             />
           </div>
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold">
+            <h2 className="text-2xl font-medium tracking-tight">
               O nosso princípio fundamental
             </h2>
             <p className="leading-relaxed text-muted-foreground">
@@ -75,7 +75,7 @@ export default function SobrePage() {
       </section>
       <section className="border-t border-border/70 bg-secondary/40 py-16 md:py-16">
         <div className="mx-auto max-w-6xl px-4 space-y-8">
-          <h2 className="text-center text-2xl font-bold md:text-3xl">
+          <h2 className="text-center text-2xl font-medium tracking-tight md:text-3xl">
             Os nossos valores
           </h2>
           <div className="grid gap-4 md:grid-cols-3">

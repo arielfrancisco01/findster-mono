@@ -175,7 +175,7 @@ export default function ProcurarPage() {
               <h2 className="text-lg font-semibold">
                 Encontrámos um documento com este número
               </h2>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
                 {search.data.results.map((result) => (
                   <div key={result.code} className="space-y-2">
                     <Link href={`/achados/${result.code}`}>

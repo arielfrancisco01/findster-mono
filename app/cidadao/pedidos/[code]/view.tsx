@@ -177,7 +177,7 @@ export function RequestDetail() {
       )}
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <FoundCard report={request.found} />
+        <div><FoundCard report={request.found} /></div>
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Histórico</CardTitle>

@@ -45,7 +45,7 @@ export default function RecuperarPassePage() {
           <Mail size="24" />
         </span>
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold">Recuperar palavra-passe</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Recuperar palavra-passe</h1>
           <p className="text-sm text-muted-foreground">
             Indique o seu email para receber as instruções de recuperação.
           </p>

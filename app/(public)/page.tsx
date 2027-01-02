@@ -83,34 +83,30 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-background">
-        {/* Banner: substituir public/banner.svg para trocar a imagem */}
-        <img src="/banner.svg" alt="" className="absolute inset-0 h-full w-full object-cover object-right hidden md:block" />
-        <div className="relative mx-auto max-w-6xl px-4 py-16">
-        <div className="max-w-lg space-y-8">
-          <div className="space-y-4">
-            <h1 className="text-balance text-3xl font-bold md:text-5xl">Perdeu um documento?</h1>
-            <p className="text-muted-foreground">Procure entre os documentos perdidos e achados publicados em Luanda.</p>
+      <section className="bg-muted">
+        <div className="mx-auto max-w-6xl space-y-8 px-4 py-16">
+          <div className="max-w-3xl space-y-4">
+            <h1 className="text-balance text-4xl font-medium tracking-tight md:text-6xl">Encontre o seu documento perdido em Luanda.</h1>
+            <p className="max-w-lg text-lg text-muted-foreground">Procure entre os documentos perdidos e achados publicados, por tipo ou zona.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 rounded-xl border bg-card p-2 shadow-sm sm:flex-row">
             <div className="relative flex-1">
-            <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              readOnly
-              aria-label="Pesquisar documentos"
-              placeholder="Tipo de documento ou zona"
-              className="h-12 cursor-text pl-10"
-              onClick={() => router.push("/pesquisa")}
-              onKeyDown={(e) => e.key === "Enter" && router.push("/pesquisa")}
-            />
-          </div>
-            <Button className="h-12" onClick={() => router.push("/pesquisa")}>Pesquisar</Button>
+              <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                readOnly
+                aria-label="Pesquisar documentos"
+                placeholder="Tipo de documento ou zona"
+                className="h-12 cursor-text border-0 pl-10"
+                onClick={() => router.push("/pesquisa")}
+                onKeyDown={(e) => e.key === "Enter" && router.push("/pesquisa")}
+              />
+            </div>
+            <Button className="h-12 px-8" onClick={() => router.push("/pesquisa")}>Pesquisar</Button>
           </div>
           <p className="text-sm">
             Encontrou um?{" "}
             <Link href="/cidadao/registar-achado" className="font-bold underline">Registar achado</Link>
           </p>
-        </div>
         </div>
       </section>
 
@@ -119,7 +115,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 space-y-8">
           <div className="flex items-end justify-between gap-4">
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold md:text-3xl">
+              <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
                 Achados recentes
               </h2>
               <p className="text-muted-foreground">
@@ -143,7 +139,7 @@ export default function HomePage() {
           ) : found.data.items.length === 0 ? (
             <EmptyState message="Ainda não há achados publicados." />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flex flex-col gap-2">
               {found.data.items.map((r) => (
                 <Link key={r.code} href={`/achados/${r.code}`}>
                   <FoundCard report={r} />
@@ -158,7 +154,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-16 space-y-8">
         <div className="flex items-end justify-between gap-4">
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold md:text-3xl">
+            <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
               Perdidos recentes
             </h2>
             <p className="text-muted-foreground">
@@ -183,7 +179,7 @@ export default function HomePage() {
           ) : lost.data.items.length === 0 ? (
             <EmptyState message="Ainda não há perdas publicadas." />
           ) : (
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="flex flex-col gap-2">
               {lost.data.items.map((r) => (
                 <LostCard key={r.code} report={r} />
               ))}
@@ -194,7 +190,7 @@ export default function HomePage() {
       {/* Como funciona */}
       <section className="mx-auto max-w-6xl px-4 py-16 space-y-8">
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold md:text-3xl">
+          <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
             Como funciona
           </h2>
           <p className="max-w-xl text-muted-foreground">
@@ -215,7 +211,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold md:text-3xl">
+            <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
               Instituições e pontos de recolha
             </h2>
             <p className="leading-relaxed text-muted-foreground">
@@ -256,7 +252,7 @@ export default function HomePage() {
       <section className="border-y border-border/70 bg-secondary/40 py-16">
         <div className="mx-auto max-w-6xl px-4 space-y-8">
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold md:text-3xl">
+            <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
               Segurança e confiança
             </h2>
             <p className="max-w-xl text-muted-foreground">
@@ -281,7 +277,7 @@ export default function HomePage() {
       {/* FAQ */}
       <section className="border-t border-border/70 bg-secondary/40 py-16">
         <div className="mx-auto max-w-3xl px-4 space-y-8">
-          <h2 className="text-2xl font-bold md:text-3xl">
+          <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
             Perguntas frequentes
           </h2>
           <Accordion type="single" collapsible>
@@ -303,7 +299,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="rounded-2xl border border-primary/20 bg-primary-soft px-8 py-10 text-center md:py-14 space-y-4">
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold md:text-3xl">
+            <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
               Perdeu ou encontrou um documento?
             </h2>
             <p className="mx-auto max-w-lg text-muted-foreground">

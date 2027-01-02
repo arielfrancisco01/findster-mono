@@ -91,7 +91,7 @@ export function FoundDetail() {
           <div>
             <div className="space-y-2">
               <StatusBadge status={report.status} />
-              <h1 className="text-2xl font-bold md:text-3xl">
+              <h1 className="text-2xl font-medium tracking-tight md:text-3xl">
                 {report.type.name}
               </h1>
               <p className="text-sm text-muted-foreground">

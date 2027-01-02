@@ -62,7 +62,7 @@ export default function RedefinirPassePage() {
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
           <KeyRound size="24" />
         </span>
-        <h1 className="text-2xl font-bold">Definir nova palavra-passe</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Definir nova palavra-passe</h1>
       </div>
       <Card>
         <CardHeader>

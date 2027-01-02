@@ -1,9 +1,9 @@
 import "@/app/globals.css";
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "./providers";
 
-const font = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"] });
+const font = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "700"] });
 
 export const metadata: Metadata = {
   title: {

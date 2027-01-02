@@ -61,7 +61,7 @@ export default function PesquisaPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-14 space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold md:text-4xl">Pesquisa</h1>
+        <h1 className="text-3xl font-medium tracking-tight md:text-4xl">Pesquisa</h1>
         <p className="max-w-2xl text-muted-foreground">
           Pesquise por tipo, zona ou palavra-chave. Os resultados respeitam a
           protecção de dados: nenhuma informação identificativa é apresentada.
@@ -153,7 +153,7 @@ export default function PesquisaPage() {
           {foundResults.length > 0 && (
             <section className="space-y-4">
               <h2 className="text-lg font-semibold">Achados correspondentes</h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="flex flex-col gap-2">
                 {foundResults.map((r) => (
                   <Link key={r.code} href={`/achados/${r.code}`} className="transition-transform hover:-translate-y-1">
                     <FoundCard report={r} />
@@ -165,7 +165,7 @@ export default function PesquisaPage() {
           {lostResults.length > 0 && (
             <section className="space-y-4">
               <h2 className="text-lg font-semibold">Perdas correspondentes</h2>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="flex flex-col gap-2">
                 {lostResults.map((r) => (
                   <LostCard key={r.code} report={r} />
                 ))}

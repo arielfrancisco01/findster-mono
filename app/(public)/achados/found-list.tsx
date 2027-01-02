@@ -16,7 +16,7 @@ export function FoundList() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-14 space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold md:text-4xl">Documentos encontrados</h1>
+        <h1 className="text-3xl font-medium tracking-tight md:text-4xl">Documentos encontrados</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Achados publicados com dados pessoais protegidos. Consulte livremente; para pedir a
           recuperação é necessário ter conta.
@@ -30,7 +30,7 @@ export function FoundList() {
         <EmptyState message="Nenhum achado publicado neste momento." />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-col gap-2">
             {list.data.items.map((r) => (
               <Link key={r.code} href={`/achados/${r.code}`} className="transition-transform hover:-translate-y-1">
                 <FoundCard report={r} />

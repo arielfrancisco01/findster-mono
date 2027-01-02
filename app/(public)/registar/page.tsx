@@ -62,7 +62,7 @@ export default function RegistarPage() {
       <div className="flex flex-col items-center text-center space-y-4">
         <LogoMark />
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold">Criar conta</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Criar conta</h1>
           <p className="text-sm text-muted-foreground">
             Gratuita e necessária para comunicar perdas, registar achados e
             pedir recuperação.
