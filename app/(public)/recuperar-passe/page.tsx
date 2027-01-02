@@ -95,7 +95,7 @@ export default function RecuperarPassePage() {
           <p className="text-center text-sm text-muted-foreground">
             <Link
               href="/entrar"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-foreground hover:underline"
             >
               Voltar ao login
             </Link>

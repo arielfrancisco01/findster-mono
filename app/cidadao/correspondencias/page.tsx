@@ -81,7 +81,7 @@ export default function CorrespondenciasPage() {
                   Relacionada com o seu registo{" "}
                   <Link
                     href={`/cidadao/documentos/${match.lost_document_code}`}
-                    className="text-primary underline"
+                    className="text-foreground underline"
                   >
                     {match.lost_document_code}
                   </Link>

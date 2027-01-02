@@ -255,7 +255,7 @@ export default function ComunicarPerdaPage() {
           <CardTitle className="flex items-center gap-2 text-lg">
             {(() => {
               const Icon = STEPS[step].icon;
-              return <Icon size="20" className="text-primary" />;
+              return <Icon size="20" className="text-foreground" />;
             })()}
             {STEPS[step].title}
           </CardTitle>

@@ -68,7 +68,7 @@ export default function SegurancaPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <KeyRound size="16" className="text-primary" /> Alterar
+            <KeyRound size="16" className="text-foreground" /> Alterar
             palavra-passe
           </CardTitle>
           <CardDescription>

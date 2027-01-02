@@ -146,14 +146,14 @@ export default function RegistarPage() {
                 Aceito os{" "}
                 <Link
                   href="/termos"
-                  className="font-medium text-primary hover:underline"
+                  className="font-medium text-foreground hover:underline"
                 >
                   termos e condições
                 </Link>{" "}
                 e a{" "}
                 <Link
                   href="/privacidade"
-                  className="font-medium text-primary hover:underline"
+                  className="font-medium text-foreground hover:underline"
                 >
                   política de privacidade
                 </Link>
@@ -169,7 +169,7 @@ export default function RegistarPage() {
             Já tem conta?{" "}
             <Link
               href="/entrar"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-foreground hover:underline"
             >
               Entrar
             </Link>

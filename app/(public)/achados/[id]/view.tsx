@@ -49,7 +49,7 @@ export function FoundDetail() {
           onRetry={() => detail.refetch()}
         />
         <p className="text-center text-sm">
-          <Link href="/achados" className="text-primary underline">
+          <Link href="/achados" className="text-foreground underline">
             Voltar aos achados
           </Link>
         </p>
@@ -102,7 +102,7 @@ export function FoundDetail() {
           <Card>
             <CardContent className="space-y-4 text-sm">
               <div className="flex items-start gap-2">
-                <MapPin size="16" className="mt-2 shrink-0 text-primary" />
+                <MapPin size="16" className="mt-2 shrink-0 text-foreground" />
                 <div>
                   <p className="font-medium">Zona aproximada</p>
                   <p className="text-muted-foreground">
@@ -115,7 +115,7 @@ export function FoundDetail() {
               <div className="flex items-start gap-2">
                 <CalendarDays
                   size="16"
-                  className="mt-2 shrink-0 text-primary"
+                  className="mt-2 shrink-0 text-foreground"
                 />
                 <div>
                   <p className="font-medium">Data do achado</p>
@@ -142,7 +142,7 @@ export function FoundDetail() {
           <Card className="space-y-4">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Lock size="16" className="text-primary" /> Informação restrita
+                <Lock size="16" className="text-foreground" /> Informação restrita
               </CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground space-y-4">

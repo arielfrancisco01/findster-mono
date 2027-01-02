@@ -83,29 +83,32 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-foreground text-white">
+      <section className="relative overflow-hidden bg-background">
         {/* Banner: substituir public/banner.svg para trocar a imagem */}
         <img src="/banner.svg" alt="" className="absolute inset-0 h-full w-full object-cover object-right hidden md:block" />
         <div className="relative mx-auto max-w-6xl px-4 py-16">
-        <div className="max-w-md space-y-8">
+        <div className="max-w-lg space-y-8">
           <div className="space-y-4">
-            <h1 className="text-balance text-2xl font-bold md:text-4xl">Perdeu um documento?</h1>
-            <p className="text-white/80">Procure entre os documentos perdidos e achados publicados em Luanda.</p>
+            <h1 className="text-balance text-3xl font-bold md:text-5xl">Perdeu um documento?</h1>
+            <p className="text-muted-foreground">Procure entre os documentos perdidos e achados publicados em Luanda.</p>
           </div>
-          <div className="relative">
+          <div className="flex gap-2">
+            <div className="relative flex-1">
             <Search size="16" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               readOnly
               aria-label="Pesquisar documentos"
               placeholder="Tipo de documento ou zona"
-              className="h-12 cursor-text pl-10 text-foreground"
+              className="h-12 cursor-text pl-10"
               onClick={() => router.push("/pesquisa")}
               onKeyDown={(e) => e.key === "Enter" && router.push("/pesquisa")}
             />
           </div>
+            <Button className="h-12" onClick={() => router.push("/pesquisa")}>Pesquisar</Button>
+          </div>
           <p className="text-sm">
             Encontrou um?{" "}
-            <Link href="/cidadao/registar-achado" className="font-bold text-white underline">Registar achado</Link>
+            <Link href="/cidadao/registar-achado" className="font-bold underline">Registar achado</Link>
           </p>
         </div>
         </div>
@@ -126,7 +129,7 @@ export default function HomePage() {
             <Button
               variant="ghost"
               asChild
-              className="hidden text-primary hover:text-primary sm:inline-flex"
+              className="hidden text-foreground hover:text-foreground sm:inline-flex"
             >
               <Link href="/achados">
                 Ver todos <ArrowRight size="16" />
@@ -166,7 +169,7 @@ export default function HomePage() {
           <Button
             variant="ghost"
             asChild
-            className="hidden text-primary hover:text-primary sm:inline-flex"
+            className="hidden text-foreground hover:text-foreground sm:inline-flex"
           >
             <Link href="/perdidos">
               Ver todos <ArrowRight size="16" />
@@ -224,7 +227,7 @@ export default function HomePage() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               {points.data?.map((point) => (
                 <li key={point.id} className="flex items-center gap-2">
-                  <BadgeCheck className="h-4 w-4 shrink-0 text-primary" /> {point.name}
+                  <BadgeCheck className="h-4 w-4 shrink-0 text-foreground" /> {point.name}
                   {point.municipality ? ` — ${point.municipality}` : ""}
                 </li>
               ))}
@@ -264,7 +267,7 @@ export default function HomePage() {
           <ul className="grid gap-8 md:grid-cols-2">
             {TRUST.map((item) => (
               <li key={item.title} className="flex gap-4 border-t pt-4">
-                <item.icon size="20" className="shrink-0 text-primary" />
+                <item.icon size="20" className="shrink-0 text-foreground" />
                 <div className="space-y-2">
                   <h3 className="font-bold">{item.title}</h3>
                   <p className="text-sm text-muted-foreground">{item.text}</p>

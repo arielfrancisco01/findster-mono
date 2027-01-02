@@ -18,7 +18,7 @@ export function StatCard({
     <Card className="h-full hover:border-primary">
       <CardContent className="flex items-center gap-4 space-y-0">
         <div className="space-y-2 flex-1">
-          <p className={tone === "primary" ? "text-3xl font-bold leading-none text-primary" : "text-3xl font-bold leading-none"}>{value}</p>
+          <p className={tone === "primary" ? "text-3xl font-bold leading-none text-foreground" : "text-3xl font-bold leading-none"}>{value}</p>
           <p className="text-sm text-muted-foreground">{label}</p>
         </div>
         {href && <ArrowRight size="16" className="text-muted-foreground" />}

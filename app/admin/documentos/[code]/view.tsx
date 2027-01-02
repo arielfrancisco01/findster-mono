@@ -197,7 +197,7 @@ export function DocumentReview() {
                 {can("validar_pedidos") ? (
                   <Link
                     href={`/admin/pedidos/${r.code}`}
-                    className="font-medium text-primary underline"
+                    className="font-medium text-foreground underline"
                   >
                     {r.code}
                   </Link>

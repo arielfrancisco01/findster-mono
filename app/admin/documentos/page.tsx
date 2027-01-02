@@ -140,7 +140,7 @@ export default function AdminDocumentosPage() {
                       <TableCell>
                         <Link
                           href={`/admin/documentos/${d.code}`}
-                          className="font-medium text-primary underline"
+                          className="font-medium text-foreground underline"
                         >
                           {d.code}
                         </Link>

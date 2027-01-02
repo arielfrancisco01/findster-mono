@@ -38,7 +38,7 @@ export function DeliveryCard({ delivery }: { delivery: Delivery }) {
               <Link
                 key="c"
                 href={`/admin/entregas/${delivery.code}`}
-                className="text-primary underline"
+                className="text-foreground underline"
               >
                 {delivery.code}
               </Link>,

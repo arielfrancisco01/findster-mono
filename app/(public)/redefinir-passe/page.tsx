@@ -128,7 +128,7 @@ export default function RedefinirPassePage() {
           <p className="text-center text-sm text-muted-foreground">
             <Link
               href="/entrar"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-foreground hover:underline"
             >
               Ir para o login
             </Link>

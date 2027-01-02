@@ -69,7 +69,7 @@ export default function EntrarPage() {
                 <Label htmlFor="password">Palavra-passe</Label>
                 <Link
                   href="/recuperar-passe"
-                  className="text-xs font-medium text-primary hover:underline"
+                  className="text-xs font-medium text-foreground hover:underline"
                 >
                   Esqueceu-se?
                 </Link>
@@ -92,7 +92,7 @@ export default function EntrarPage() {
             Ainda não tem conta?{" "}
             <Link
               href="/registar"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-foreground hover:underline"
             >
               Registe-se gratuitamente
             </Link>

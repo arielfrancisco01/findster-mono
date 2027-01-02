@@ -68,7 +68,7 @@ export default function PesquisaPage() {
         </p>
         <p className="text-sm">
           Procura o seu documento?{" "}
-          <Link href="/cidadao/procurar" className="font-medium text-primary underline">Procure pelo número</Link>.
+          <Link href="/cidadao/procurar" className="font-medium text-foreground underline">Procure pelo número</Link>.
         </p>
       </div>
       <Card>

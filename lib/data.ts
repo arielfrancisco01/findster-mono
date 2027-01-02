@@ -12,7 +12,7 @@ export const STATUS_META: Record<DocumentStatus, { label: string; className: str
   },
   em_verificacao: {
     label: 'Em verificação',
-    className: 'bg-primary-soft text-primary border-primary/40',
+    className: 'bg-primary-soft text-foreground border-primary/40',
   },
   publicado: {
     label: 'Publicado',

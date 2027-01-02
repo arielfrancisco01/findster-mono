@@ -437,7 +437,7 @@ export default function RegistarAchadoPage() {
                         : "border-border hover:border-primary/50 hover:bg-secondary/50",
                     )}
                   >
-                    <UploadCloud size="40" className="text-primary" />
+                    <UploadCloud size="40" className="text-foreground" />
                     <div className="space-y-2">
                       <p className="font-medium">Seleccionar fotografia</p>
                       <p className="text-sm text-muted-foreground">
@@ -601,7 +601,7 @@ export default function RegistarAchadoPage() {
                     (TYPE_MESSAGES[reading.type_status] ||
                       reading.warnings.length > 0 ||
                       reading.error) && (
-                      <Alert className="border-primary/40 bg-primary-soft text-primary">
+                      <Alert className="border-primary/40 bg-primary-soft text-foreground">
                         <ScanText size="16" />
                         <AlertDescription>
                           {[

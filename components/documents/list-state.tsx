@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 export function Loading() {
   return (
     <div className="flex justify-center py-8">
-      <Loader2 size="24" className="animate-spin text-primary" aria-label="A carregar" />
+      <Loader2 size="24" className="animate-spin text-foreground" aria-label="A carregar" />
     </div>
   );
 }

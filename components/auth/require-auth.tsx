@@ -50,7 +50,7 @@ export function RequireAuth({
       <Screen>
         <Loader2
           size="24"
-          className="animate-spin text-primary"
+          className="animate-spin text-foreground"
           aria-label="A carregar"
         />
       </Screen>
